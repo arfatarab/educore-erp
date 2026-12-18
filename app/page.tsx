@@ -128,7 +128,7 @@ const DEPT_CONFIG: Record<
   qbank: {
     title: "Examination & Q-Bank",
     urduSub: "شُعْبَۂ اِمْتِحَانَات",
-    subtitle: "Upload Word/PDF & auto-generate printable question papers",
+    subtitle: "Upload and manage Word/PDF question papers",
     code: "QBK",
     pass: "COORD2026",
     group: "Academic",
@@ -278,16 +278,17 @@ interface GatePass {
   status: "Inside" | "Exited";
 }
 
-interface QuestionItem {
+interface UploadedPaper {
   id: string;
   wing: Wing;
-  className: string;
-  academicYear: string;
-  uploadedBy: string;
   subject: string;
-  unit: string;
-  marks: number;
-  questionText: string;
+  examTitle: string;
+  uploadedBy: string;
+  fileName: string;
+  fileType: string;
+  fileSize: string;
+  fileUrl: string;
+  uploadedAt: string;
 }
 
 interface TimetableSlot {
@@ -351,7 +352,6 @@ interface DeptSession {
 const STORAGE_KEYS = {
   peon: "jmct_dept_peon_v3",
   gate: "jmct_dept_gate_v3",
-  qbank: "jmct_dept_qbank_v3",
   timetable: "jmct_dept_tt_v3",
   homework: "jmct_dept_hw_v3",
   inventory: "jmct_dept_inv_v3",
@@ -400,13 +400,6 @@ const INITIAL_GATE_PASSES: GatePass[] = [
   { id: "GP-301", visitorName: "Rohan Patil", guardName: "Subhash Mane", roleType: "Student", wing: "Polytechnic", purpose: "Equipment Return", time: "11:40 AM", status: "Exited" },
 ];
 
-const INITIAL_QUESTIONS: QuestionItem[] = [
-  { id: "Q-101", wing: "School", className: "Grade 10 - A (CBSE)", academicYear: "2026-27", uploadedBy: "Mrs. Archana Joshi", subject: "Mathematics", unit: "Quadratic Equations", marks: 4, questionText: "Determine the nature of roots of 2x² - 4x + 3 = 0 and find the roots if they exist." },
-  { id: "Q-102", wing: "School", className: "Grade 10 - A (CBSE)", academicYear: "2026-27", uploadedBy: "Mrs. Archana Joshi", subject: "Mathematics", unit: "Trigonometry", marks: 5, questionText: "Prove that (sin A + cosec A)² + (cos A + sec A)² = 7 + tan² A + cot² A." },
-  { id: "Q-201", wing: "Pharmacy", className: "B.Pharm Sem-IV (PCI)", academicYear: "2026-27", uploadedBy: "Dr. Priya Gokhale", subject: "Pharmacology", unit: "ANS", marks: 5, questionText: "Classify cholinergic drugs and explain clinical uses of neostigmine." },
-  { id: "Q-301", wing: "Polytechnic", className: "Diploma Computer SY (MSBTE)", academicYear: "2026-27", uploadedBy: "Prof. Rajesh Deshmukh", subject: "DBMS", unit: "Normalization", marks: 6, questionText: "Explain 1NF, 2NF, and 3NF with clear relational schema examples." },
-];
-
 const INITIAL_TIMETABLE: TimetableSlot[] = [
   { id: "TT-101", wing: "School", className: "Grade 10 - A (CBSE)", day: "Monday", timing: "08:30 AM – 09:20 AM", subject: "Mathematics", faculty: "Mrs. Archana Joshi", roomOrLab: "Room 102" },
   { id: "TT-201", wing: "Pharmacy", className: "B.Pharm Sem-IV (PCI)", day: "Monday", timing: "10:00 AM – 12:00 PM", subject: "Pharmaceutics Practical", faculty: "Dr. Priya Gokhale", roomOrLab: "Lab 02" },
@@ -434,7 +427,7 @@ const INITIAL_HR_STAFF: StaffRecord[] = [
 const INITIAL_NOTIFICATIONS: CampusNotification[] = [
   { id: "NOT-101", wing: "School", audience: "Parents", title: "CBSE Unit Test Schedule", message: "Grade 10 Unit Test starts next Monday.", dateLabel: "Dec 2026" },
   { id: "NOT-201", wing: "Pharmacy", audience: "Students", title: "75% Attendance Notice", message: "Students below 75% must meet HOD.", dateLabel: "Dec 2026" },
-  { id: "NOT-301", wing: "Polytechnic", audience: "Faculty & Staff", title: "MSBTE Question Upload", message: "Submit sessional questions by Friday.", dateLabel: "Dec 2026" },
+  { id: "NOT-301", wing: "Polytechnic", audience: "Faculty & Staff", title: "MSBTE Question Upload", message: "Submit sessional question papers by Friday.", dateLabel: "Dec 2026" },
 ];
 
 const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();
@@ -474,7 +467,7 @@ export default function JMCTCampusERP() {
   const [students, setStudents] = useState<Student[]>(INITIAL_STUDENTS);
   const [peonTasks, setPeonTasks] = useState<PeonTask[]>(() => readStorage(STORAGE_KEYS.peon, INITIAL_PEON_TASKS));
   const [gatePasses, setGatePasses] = useState<GatePass[]>(() => readStorage(STORAGE_KEYS.gate, INITIAL_GATE_PASSES));
-  const [questions, setQuestions] = useState<QuestionItem[]>(() => readStorage(STORAGE_KEYS.qbank, INITIAL_QUESTIONS));
+  const [uploadedPapers, setUploadedPapers] = useState<UploadedPaper[]>([]);
   const [timetables, setTimetables] = useState<TimetableSlot[]>(() => readStorage(STORAGE_KEYS.timetable, INITIAL_TIMETABLE));
   const [homeworks, setHomeworks] = useState<HomeworkItem[]>(() => readStorage(STORAGE_KEYS.homework, INITIAL_HOMEWORK));
   const [inventory, setInventory] = useState<InventoryItem[]>(() => readStorage(STORAGE_KEYS.inventory, INITIAL_INVENTORY));
@@ -491,13 +484,8 @@ export default function JMCTCampusERP() {
   const [admPhone, setAdmPhone] = useState("");
   const [admFee, setAdmFee] = useState("50000");
 
-  const [paperTitle, setPaperTitle] = useState("Unit Test / Sessional Examination");
   const [paperSubject, setPaperSubject] = useState("");
-  const [paperDuration, setPaperDuration] = useState("2 Hours");
-  const [paperTotalMarks, setPaperTotalMarks] = useState("40");
-  const [uploadedFileName, setUploadedFileName] = useState("");
-  const [extractingFile, setExtractingFile] = useState(false);
-  const [generatedPaper, setGeneratedPaper] = useState<QuestionItem[] | null>(null);
+  const [paperTitle, setPaperTitle] = useState("Unit Test / Sessional Paper");
   const [qBankUploadMsg, setQBankUploadMsg] = useState("");
 
   const [ttDay, setTtDay] = useState("Monday");
@@ -545,7 +533,6 @@ export default function JMCTCampusERP() {
 
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEYS.peon, JSON.stringify(peonTasks)); } catch {} }, [peonTasks]);
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEYS.gate, JSON.stringify(gatePasses)); } catch {} }, [gatePasses]);
-  useEffect(() => { try { window.localStorage.setItem(STORAGE_KEYS.qbank, JSON.stringify(questions)); } catch {} }, [questions]);
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEYS.timetable, JSON.stringify(timetables)); } catch {} }, [timetables]);
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEYS.homework, JSON.stringify(homeworks)); } catch {} }, [homeworks]);
   useEffect(() => { try { window.localStorage.setItem(STORAGE_KEYS.inventory, JSON.stringify(inventory)); } catch {} }, [inventory]);
@@ -587,7 +574,7 @@ export default function JMCTCampusERP() {
 
   const handleLogout = () => {
     setSession(null);
-    setGeneratedPaper(null);
+    setQBankUploadMsg("");
     try {
       window.localStorage.removeItem(STORAGE_KEYS.session);
     } catch {}
@@ -663,110 +650,40 @@ export default function JMCTCampusERP() {
     setReceiptStudent(updated);
   };
 
-  const handleQBankFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePaperFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    setUploadedFileName(file.name);
-    setExtractingFile(true);
-    setQBankUploadMsg("");
 
-    try {
-      let rawText = "";
-      const lowerName = file.name.toLowerCase();
-
-      if (lowerName.endsWith(".docx")) {
-        const mammoth = await import("mammoth");
-        const arrayBuffer = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer });
-        rawText = result.value;
-      } else if (lowerName.endsWith(".txt")) {
-        rawText = await file.text();
-      } else if (lowerName.endsWith(".pdf")) {
-        const arrayBuffer = await file.arrayBuffer();
-        const decoder = new TextDecoder("latin1");
-        const content = decoder.decode(arrayBuffer);
-        const matches = content.match(/\(([^()]{15,300})\)/g) || [];
-        rawText = matches.map((m) => m.slice(1, -1)).join("\n");
-        if (!rawText.trim()) {
-          setQBankUploadMsg("Scanned PDF detected. Please upload a Word (.docx) or text-based PDF.");
-          setExtractingFile(false);
-          return;
-        }
-      } else {
-        setQBankUploadMsg("Supported formats: .docx, .pdf, .txt");
-        setExtractingFile(false);
-        return;
-      }
-
-      const lines = rawText
-        .split(/\r?\n+/)
-        .map((l) => l.replace(/^\d+[\.\)]\s*/, "").trim())
-        .filter((l) => l.length >= 10);
-
-      if (lines.length === 0) {
-        setQBankUploadMsg("No readable questions found in this file.");
-        setExtractingFile(false);
-        return;
-      }
-
-      const newItems: QuestionItem[] = lines.map((qLine, idx) => {
-        const marksMatch = qLine.match(/[\(\[](\d+)\s*(?:m|marks?)?[\)\]]/i);
-        const detectedMarks = marksMatch ? Number(marksMatch[1]) : 5;
-        return {
-          id: `Q-UP-${Date.now()}-${idx}`,
-          wing: activeWing,
-          className: WING_COURSES[activeWing][0],
-          academicYear: "2026-27",
-          uploadedBy: DEPT_CONFIG.qbank.officer(activeWing),
-          subject: paperSubject.trim() || "General",
-          unit: `File: ${file.name}`,
-          marks: detectedMarks,
-          questionText: qLine,
-        };
-      });
-
-      setQuestions((prev) => [...newItems, ...prev]);
-      setQBankUploadMsg(`${newItems.length} questions imported from ${file.name}.`);
-    } catch {
-      setQBankUploadMsg("Could not read file. Run 'npm install mammoth' if not installed.");
-    } finally {
-      setExtractingFile(false);
-      e.target.value = "";
-    }
-  };
-
-  const handleAutoGeneratePaper = () => {
-    const targetMarks = Math.max(5, Number(paperTotalMarks) || 40);
-    const pool = questions.filter((q) => {
-      if (q.wing !== activeWing) return false;
-      if (
-        paperSubject.trim() &&
-        !q.subject.toLowerCase().includes(paperSubject.trim().toLowerCase())
-      ) {
-        return false;
-      }
-      return true;
-    });
-
-    if (pool.length === 0) {
-      setQBankUploadMsg("No questions found for this wing/subject. Upload a Word/PDF file first.");
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".pdf") && !lower.endsWith(".doc") && !lower.endsWith(".docx")) {
+      setQBankUploadMsg("Sirf PDF (.pdf) ya Word (.doc, .docx) file upload karein.");
       return;
     }
 
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    const picked: QuestionItem[] = [];
-    let currentSum = 0;
+    const fileUrl = URL.createObjectURL(file);
+    const sizeKB = (file.size / 1024).toFixed(1) + " KB";
 
-    for (const q of shuffled) {
-      if (currentSum + q.marks <= targetMarks) {
-        picked.push(q);
-        currentSum += q.marks;
-      }
-      if (currentSum >= targetMarks) break;
-    }
+    const newPaper: UploadedPaper = {
+      id: `QP-${Date.now()}`,
+      wing: activeWing,
+      subject: paperSubject.trim() || "General",
+      examTitle: paperTitle.trim() || "Question Paper",
+      uploadedBy: DEPT_CONFIG.qbank.officer(activeWing),
+      fileName: file.name,
+      fileType: lower.endsWith(".pdf") ? "PDF" : "WORD",
+      fileSize: sizeKB,
+      fileUrl,
+      uploadedAt: new Date().toLocaleDateString("en-IN"),
+    };
 
-    if (picked.length === 0 && shuffled.length > 0) picked.push(shuffled[0]);
-    setGeneratedPaper(picked);
+    setUploadedPapers((prev) => [newPaper, ...prev]);
+    setPaperSubject("");
+    setQBankUploadMsg(`✅ ${file.name} upload ho gaya!`);
+    e.target.value = "";
+  };
+
+  const handleDeletePaper = (id: string) => {
+    setUploadedPapers((prev) => prev.filter((p) => p.id !== id));
   };
 
   const visibleDepts = ALL_DEPTS.filter(
@@ -1138,102 +1055,118 @@ export default function JMCTCampusERP() {
             </div>
           )}
 
-          {/* QUESTION BANK & PAPER GENERATOR */}
+          {/* QUESTION PAPER UPLOAD DESK (Word / PDF Only) */}
           {session.dept === "qbank" && (
-            <div className="space-y-6">
-              <div className="grid lg:grid-cols-12 gap-6 print:hidden">
-                <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
-                  <div>
-                    <h2 className="text-base font-bold text-slate-900">1. Import Question Bank (.docx / .pdf)</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">Upload a Word or text PDF file; questions are extracted automatically.</p>
-                  </div>
-                  <input
-                    type="text"
-                    value={paperSubject}
-                    onChange={(e) => setPaperSubject(e.target.value)}
-                    placeholder="Subject Name (e.g. Mathematics)"
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-slate-900"
-                  />
-                  <label className="block border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-xl p-6 text-center cursor-pointer transition">
-                    <p className="text-sm font-bold text-slate-800">
-                      {extractingFile ? "Processing file..." : "Choose Word (.docx) or PDF"}
-                    </p>
-                    <p className="text-[11px] text-slate-500 mt-1">
-                      Format: 1. Question text here (5 marks)
-                    </p>
-                    <input type="file" accept=".docx,.pdf,.txt" onChange={handleQBankFileUpload} className="hidden" />
-                  </label>
-                  {uploadedFileName && <p className="text-[11px] text-slate-600">Selected: <strong>{uploadedFileName}</strong></p>}
-                  {qBankUploadMsg && (
-                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
-                      {qBankUploadMsg}
-                    </div>
-                  )}
+            <div className="grid lg:grid-cols-12 gap-6 items-start">
+              {/* Upload Form */}
+              <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
+                <div>
+                  <h2 className="text-base font-bold text-slate-900">Upload Question Paper</h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Teachers seedha apna Word (.doc/.docx) ya PDF question paper upload kar sakti hain.
+                  </p>
                 </div>
 
-                <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
+                <div className="space-y-3">
                   <div>
-                    <h2 className="text-base font-bold text-slate-900">2. Configure & Generate Paper</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">Set total marks and exam heading to generate a formatted printable paper.</p>
+                    <label className="text-[11px] font-semibold text-slate-600">Exam / Paper Title</label>
+                    <input
+                      type="text"
+                      value={paperTitle}
+                      onChange={(e) => setPaperTitle(e.target.value)}
+                      placeholder="e.g. Unit Test I"
+                      className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-slate-900"
+                    />
                   </div>
-                  <div className="grid sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-600">Exam Title</label>
-                      <input type="text" value={paperTitle} onChange={(e) => setPaperTitle(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-600">Duration</label>
-                      <input type="text" value={paperDuration} onChange={(e) => setPaperDuration(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-600">Total Marks</label>
-                      <input type="number" value={paperTotalMarks} onChange={(e) => setPaperTotalMarks(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
-                    </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-slate-600">Subject</label>
+                    <input
+                      type="text"
+                      value={paperSubject}
+                      onChange={(e) => setPaperSubject(e.target.value)}
+                      placeholder="e.g. Mathematics"
+                      className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-slate-900"
+                    />
                   </div>
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    <button type="button" onClick={handleAutoGeneratePaper} className={`px-5 py-2.5 rounded-lg text-white font-semibold text-xs cursor-pointer ${wingMeta.button}`}>
-                      Generate Question Paper
-                    </button>
-                    {generatedPaper && (
-                      <button type="button" onClick={() => window.print()} className="px-5 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-xs cursor-pointer">
-                        Print / Save PDF
-                      </button>
-                    )}
-                  </div>
+
+                  <label className="block border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-xl p-6 text-center cursor-pointer transition">
+                    <p className="text-sm font-bold text-slate-800">Click to Upload PDF / Word</p>
+                    <p className="text-[11px] text-slate-500 mt-1">.pdf, .doc, .docx supported</p>
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx"
+                      onChange={handlePaperFileUpload}
+                      className="hidden"
+                    />
+                  </label>
                 </div>
+
+                {qBankUploadMsg && (
+                  <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                    {qBankUploadMsg}
+                  </div>
+                )}
               </div>
 
-              {generatedPaper && (
-                <div className="bg-white rounded-xl border border-slate-300 p-8 sm:p-10 space-y-6 shadow-md print:border-none print:shadow-none print:p-0">
-                  <div className="text-center border-b-2 border-slate-900 pb-4 space-y-1">
-                    <p className="text-[11px] font-bold uppercase tracking-widest text-slate-600">
-                      JMCT Group of Institutions • {wingMeta.board} Wing
-                    </p>
-                    <h2 className="text-2xl font-bold text-slate-900">{wingMeta.name}</h2>
-                    <p className="text-sm font-semibold text-slate-700">{paperTitle}</p>
-                    <div className="flex justify-between text-xs font-bold pt-3 border-t border-slate-200 mt-3">
-                      <span>Subject: {paperSubject || "General"}</span>
-                      <span>Time: {paperDuration}</span>
-                      <span>Max Marks: {generatedPaper.reduce((sum, q) => sum + q.marks, 0)}</span>
-                    </div>
-                  </div>
-
-                  <p className="text-xs italic text-slate-600">
-                    Instructions: All questions are compulsory. Figures to the right indicate full marks.
-                  </p>
-
-                  <ol className="space-y-4 list-decimal pl-6 text-sm leading-relaxed">
-                    {generatedPaper.map((q) => (
-                      <li key={q.id} className="font-medium text-slate-900">
-                        <div className="flex justify-between items-start gap-6">
-                          <span>{q.questionText}</span>
-                          <span className="font-bold text-xs whitespace-nowrap">[{q.marks}]</span>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
+              {/* Uploaded Papers List */}
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                  <h2 className="font-bold text-sm text-slate-900">
+                    {activeWing} Uploaded Papers ({uploadedPapers.filter((p) => p.wing === activeWing).length})
+                  </h2>
+                  <span className="text-[11px] font-semibold text-slate-500">Faculty Submissions</span>
                 </div>
-              )}
+
+                <div className="divide-y divide-slate-100">
+                  {uploadedPapers.filter((p) => p.wing === activeWing).length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-500">
+                      Abhi tak koi question paper upload nahi hua hai. Left side se Word ya PDF upload karein.
+                    </div>
+                  ) : (
+                    uploadedPapers
+                      .filter((p) => p.wing === activeWing)
+                      .map((p) => (
+                        <div key={p.id} className="px-6 py-4 flex flex-wrap justify-between items-center gap-3 text-xs hover:bg-slate-50">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`px-2 py-0.5 rounded font-bold text-[10px] ${
+                                  p.fileType === "PDF"
+                                    ? "bg-rose-50 text-rose-700 border border-rose-200"
+                                    : "bg-blue-50 text-blue-700 border border-blue-200"
+                                }`}
+                              >
+                                {p.fileType}
+                              </span>
+                              <strong className="text-sm text-slate-900">
+                                {p.examTitle} — {p.subject}
+                              </strong>
+                            </div>
+                            <p className="text-slate-500">
+                              {p.fileName} • {p.fileSize} • Uploaded by {p.uploadedBy} ({p.uploadedAt})
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <a
+                              href={p.fileUrl}
+                              download={p.fileName}
+                              className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800"
+                            >
+                              Download
+                            </a>
+                            <button
+                              onClick={() => handleDeletePaper(p.id)}
+                              className="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold hover:bg-rose-100 cursor-pointer"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
