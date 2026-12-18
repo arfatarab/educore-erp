@@ -25,8 +25,10 @@ const WING_META: Record<
     short: string;
     board: string;
     prefix: string;
-    badgeBg: string;
-    buttonBg: string;
+    accent: string;
+    button: string;
+    badge: string;
+    heroGradient: string;
     headerBg: string;
   }
 > = {
@@ -35,8 +37,10 @@ const WING_META: Record<
     short: "School Wing",
     board: "CBSE",
     prefix: "SC",
-    badgeBg: "bg-sky-50 text-sky-800 border-sky-200",
-    buttonBg: "bg-sky-700 hover:bg-sky-600",
+    accent: "text-sky-700",
+    button: "bg-[#0F294A] hover:bg-[#173a66]",
+    badge: "bg-sky-50 text-sky-900 border-sky-200",
+    heroGradient: "from-[#0F294A] via-[#153966] to-[#0b1f38]",
     headerBg: "bg-[#0F294A]",
   },
   Pharmacy: {
@@ -44,18 +48,22 @@ const WING_META: Record<
     short: "Pharmacy Wing",
     board: "PCI",
     prefix: "PH",
-    badgeBg: "bg-indigo-50 text-indigo-800 border-indigo-200",
-    buttonBg: "bg-indigo-700 hover:bg-indigo-600",
-    headerBg: "bg-[#312E81]",
+    accent: "text-indigo-700",
+    button: "bg-[#262366] hover:bg-[#322e82]",
+    badge: "bg-indigo-50 text-indigo-900 border-indigo-200",
+    heroGradient: "from-[#1e1b4b] via-[#2e2a72] to-[#131130]",
+    headerBg: "bg-[#1e1b4b]",
   },
   Polytechnic: {
     name: "JMCT Polytechnic College",
     short: "Polytechnic Wing",
     board: "MSBTE",
     prefix: "PO",
-    badgeBg: "bg-amber-50 text-amber-800 border-amber-200",
-    buttonBg: "bg-amber-700 hover:bg-amber-600",
-    headerBg: "bg-[#7C2D12]",
+    badge: "bg-amber-50 text-amber-900 border-amber-200",
+    accent: "text-amber-700",
+    button: "bg-[#6b2710] hover:bg-[#823015]",
+    heroGradient: "from-[#4a1a0b] via-[#6b2710] to-[#2e1007]",
+    headerBg: "bg-[#4a1a0b]",
   },
 };
 
@@ -63,19 +71,23 @@ const DEPT_CONFIG: Record<
   DeptKey,
   {
     title: string;
+    urduSub: string;
     subtitle: string;
     code: string;
     pass: string;
-    color: string;
+    group: "Academic" | "Administration" | "Operations";
+    icon: string;
     officer: (w: Wing) => string;
   }
 > = {
   admission: {
     title: "Admission Desk",
-    subtitle: "New student enrollment & roll ID generation",
+    urduSub: "شُعْبَۂ دَاخِلَہ",
+    subtitle: "New student enrollment, roll ID generation & student records",
     code: "ADM",
     pass: "Adm@2026",
-    color: "bg-blue-50 text-blue-800 border-blue-200",
+    group: "Administration",
+    icon: "ID",
     officer: (w) =>
       w === "School"
         ? "Dr. Meenakshi Deshpande"
@@ -84,24 +96,28 @@ const DEPT_CONFIG: Record<
         : "Prof. Abdul Hameed",
   },
   fees: {
-    title: "Fee & Accounts Desk",
-    subtitle: "Fee collection ledger, pending dues & receipts",
+    title: "Fee & Accounts",
+    urduSub: "شُعْبَۂ حِسَابَات",
+    subtitle: "Fee ledger, pending dues, instant collection & official receipts",
     code: "FEE",
     pass: "Fee@2026",
-    color: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    group: "Administration",
+    icon: "₹",
     officer: (w) =>
       w === "School"
-        ? "Mr. Kiran Sawant (Accounts)"
+        ? "Mr. Kiran Sawant"
         : w === "Pharmacy"
-        ? "Mrs. Snehal More (Accounts)"
-        : "Mr. Imran Shaikh (Accounts)",
+        ? "Mrs. Snehal More"
+        : "Mr. Imran Shaikh",
   },
   attendance: {
-    title: "Attendance Desk",
-    subtitle: "Daily roll call, Present/Absent marking & %",
+    title: "Attendance Register",
+    urduSub: "رَجِسْٹَر حَاضِرِی",
+    subtitle: "Daily roll call, Present/Absent marking & attendance tracking",
     code: "ATT",
     pass: "Att@2026",
-    color: "bg-violet-50 text-violet-800 border-violet-200",
+    group: "Academic",
+    icon: "AT",
     officer: (w) =>
       w === "School"
         ? "Mrs. Archana Joshi"
@@ -110,11 +126,13 @@ const DEPT_CONFIG: Record<
         : "Prof. Rajesh Deshmukh",
   },
   qbank: {
-    title: "Question Bank & Paper",
-    subtitle: "Upload Word/PDF & auto-generate printable paper",
+    title: "Examination & Q-Bank",
+    urduSub: "شُعْبَۂ اِمْتِحَانَات",
+    subtitle: "Upload Word/PDF & auto-generate printable question papers",
     code: "QBK",
     pass: "COORD2026",
-    color: "bg-indigo-50 text-indigo-800 border-indigo-200",
+    group: "Academic",
+    icon: "QB",
     officer: (w) =>
       w === "School"
         ? "Prof. Nitin Kulkarni"
@@ -124,10 +142,12 @@ const DEPT_CONFIG: Record<
   },
   timetable: {
     title: "Timetable Desk",
-    subtitle: "Class periods, labs & faculty schedule",
+    urduSub: "نِظَامُ الاَوْقَات",
+    subtitle: "Daily periods, lab schedules, faculty & room allocation",
     code: "TTB",
     pass: "Tim@2026",
-    color: "bg-cyan-50 text-cyan-800 border-cyan-200",
+    group: "Academic",
+    icon: "TT",
     officer: (w) =>
       w === "School"
         ? "Mrs. Archana Joshi"
@@ -136,11 +156,13 @@ const DEPT_CONFIG: Record<
         : "Prof. Rajesh Deshmukh",
   },
   homework: {
-    title: "Homework Desk",
-    subtitle: "Daily assignments & completion tracking",
+    title: "Homework & Tasks",
+    urduSub: "تَفْوِیْضِ کَام",
+    subtitle: "Daily assignments, submission dates & status tracking",
     code: "HWK",
     pass: "Hwk@2026",
-    color: "bg-amber-50 text-amber-800 border-amber-200",
+    group: "Academic",
+    icon: "HW",
     officer: (w) =>
       w === "School"
         ? "Mrs. Archana Joshi"
@@ -149,11 +171,13 @@ const DEPT_CONFIG: Record<
         : "Prof. Rajesh Deshmukh",
   },
   peon: {
-    title: "Peon Duty Desk",
-    subtitle: "Cleaning, lab setup, water & bell sign-off",
+    title: "Peon Duty Roster",
+    urduSub: "نِگْرَانِی و صَفَائِی",
+    subtitle: "Block sanitization, lab setup, drinking water & bell sign-off",
     code: "PEO",
     pass: "Peo@2026",
-    color: "bg-orange-50 text-orange-800 border-orange-200",
+    group: "Operations",
+    icon: "PD",
     officer: (w) =>
       w === "School"
         ? "Ramesh Shinde"
@@ -163,10 +187,12 @@ const DEPT_CONFIG: Record<
   },
   guard: {
     title: "Security & Gate Pass",
-    subtitle: "Visitor, parent & vendor entry/exit log",
+    urduSub: "دَاخِلَہ و خُرُوج",
+    subtitle: "Parent, student & vendor campus entry/exit register",
     code: "GRD",
     pass: "Grd@2026",
-    color: "bg-rose-50 text-rose-800 border-rose-200",
+    group: "Operations",
+    icon: "SG",
     officer: (w) =>
       w === "School"
         ? "Sanjay Gaikwad"
@@ -175,11 +201,13 @@ const DEPT_CONFIG: Record<
         : "Subhash Mane",
   },
   inventory: {
-    title: "Inventory & Stock",
-    subtitle: "Lab glassware, IT assets & stationery",
+    title: "Inventory & Stores",
+    urduSub: "مَخْزَن و سَامَان",
+    subtitle: "Lab glassware, IT workstations & stationery stock control",
     code: "INV",
     pass: "Inv@2026",
-    color: "bg-teal-50 text-teal-800 border-teal-200",
+    group: "Operations",
+    icon: "ST",
     officer: (w) =>
       w === "School"
         ? "Mr. Rakesh Shinde"
@@ -188,11 +216,13 @@ const DEPT_CONFIG: Record<
         : "Mr. Nilesh Pawar",
   },
   hr: {
-    title: "HR & Staff Desk",
-    subtitle: "Staff directory, shifts & duty status",
+    title: "HR & Staff Directory",
+    urduSub: "عَمْلَہ و اَسَاتِذَہ",
+    subtitle: "Faculty, support staff shifts, contacts & duty status",
     code: "HRD",
     pass: "Hrd@2026",
-    color: "bg-slate-100 text-slate-800 border-slate-300",
+    group: "Administration",
+    icon: "HR",
     officer: (w) =>
       w === "School"
         ? "Dr. Meenakshi Deshpande"
@@ -201,11 +231,13 @@ const DEPT_CONFIG: Record<
         : "Prof. Abdul Hameed",
   },
   notifications: {
-    title: "Notices & Alerts",
-    subtitle: "Publish circulars for students & parents",
+    title: "Notices & Circulars",
+    urduSub: "اِعْلَانَات",
+    subtitle: "Official circulars for students, parents & faculty",
     code: "NOT",
     pass: "Not@2026",
-    color: "bg-fuchsia-50 text-fuchsia-800 border-fuchsia-200",
+    group: "Administration",
+    icon: "NT",
     officer: (w) => `Office Desk (${w})`,
   },
 };
@@ -317,15 +349,15 @@ interface DeptSession {
 }
 
 const STORAGE_KEYS = {
-  peon: "jmct_dept_peon_v2",
-  gate: "jmct_dept_gate_v2",
-  qbank: "jmct_dept_qbank_v2",
-  timetable: "jmct_dept_tt_v2",
-  homework: "jmct_dept_hw_v2",
-  inventory: "jmct_dept_inv_v2",
-  hr: "jmct_dept_hr_v2",
-  notifications: "jmct_dept_not_v2",
-  session: "jmct_dept_session_v2",
+  peon: "jmct_dept_peon_v3",
+  gate: "jmct_dept_gate_v3",
+  qbank: "jmct_dept_qbank_v3",
+  timetable: "jmct_dept_tt_v3",
+  homework: "jmct_dept_hw_v3",
+  inventory: "jmct_dept_inv_v3",
+  hr: "jmct_dept_hr_v3",
+  notifications: "jmct_dept_not_v3",
+  session: "jmct_dept_session_v3",
 };
 
 const WING_COURSES: Record<Wing, string[]> = {
@@ -369,9 +401,10 @@ const INITIAL_GATE_PASSES: GatePass[] = [
 ];
 
 const INITIAL_QUESTIONS: QuestionItem[] = [
-  { id: "Q-101", wing: "School", className: "Grade 10 - A (CBSE)", academicYear: "2026-27", uploadedBy: "Mrs. Archana Joshi", subject: "Mathematics", unit: "Quadratic Equations", marks: 4, questionText: "Determine the nature of roots of 2x² - 4x + 3 = 0." },
+  { id: "Q-101", wing: "School", className: "Grade 10 - A (CBSE)", academicYear: "2026-27", uploadedBy: "Mrs. Archana Joshi", subject: "Mathematics", unit: "Quadratic Equations", marks: 4, questionText: "Determine the nature of roots of 2x² - 4x + 3 = 0 and find the roots if they exist." },
+  { id: "Q-102", wing: "School", className: "Grade 10 - A (CBSE)", academicYear: "2026-27", uploadedBy: "Mrs. Archana Joshi", subject: "Mathematics", unit: "Trigonometry", marks: 5, questionText: "Prove that (sin A + cosec A)² + (cos A + sec A)² = 7 + tan² A + cot² A." },
   { id: "Q-201", wing: "Pharmacy", className: "B.Pharm Sem-IV (PCI)", academicYear: "2026-27", uploadedBy: "Dr. Priya Gokhale", subject: "Pharmacology", unit: "ANS", marks: 5, questionText: "Classify cholinergic drugs and explain clinical uses of neostigmine." },
-  { id: "Q-301", wing: "Polytechnic", className: "Diploma Computer SY (MSBTE)", academicYear: "2026-27", uploadedBy: "Prof. Rajesh Deshmukh", subject: "DBMS", unit: "Normalization", marks: 6, questionText: "Explain 1NF, 2NF, and 3NF with examples." },
+  { id: "Q-301", wing: "Polytechnic", className: "Diploma Computer SY (MSBTE)", academicYear: "2026-27", uploadedBy: "Prof. Rajesh Deshmukh", subject: "DBMS", unit: "Normalization", marks: 6, questionText: "Explain 1NF, 2NF, and 3NF with clear relational schema examples." },
 ];
 
 const INITIAL_TIMETABLE: TimetableSlot[] = [
@@ -432,6 +465,7 @@ export default function JMCTCampusERP() {
   const [selectedWing, setSelectedWing] = useState<Wing>("School");
   const [selectedDept, setSelectedDept] = useState<DeptKey>("admission");
   const [session, setSession] = useState<DeptSession | null>(null);
+  const [deptFilter, setDeptFilter] = useState<"All" | "Academic" | "Administration" | "Operations">("All");
 
   const [loginId, setLoginId] = useState("");
   const [loginPass, setLoginPass] = useState("");
@@ -447,19 +481,16 @@ export default function JMCTCampusERP() {
   const [hrStaff, setHrStaff] = useState<StaffRecord[]>(() => readStorage(STORAGE_KEYS.hr, INITIAL_HR_STAFF));
   const [notices, setNotices] = useState<CampusNotification[]>(() => readStorage(STORAGE_KEYS.notifications, INITIAL_NOTIFICATIONS));
 
-  // Fee Modals
   const [feeFilter, setFeeFilter] = useState<FeeFilter>("All");
   const [payingStudent, setPayingStudent] = useState<Student | null>(null);
   const [payAmount, setPayAmount] = useState("10000");
   const [receiptStudent, setReceiptStudent] = useState<Student | null>(null);
 
-  // Forms
   const [admName, setAdmName] = useState("");
   const [admCourse, setAdmCourse] = useState("");
   const [admPhone, setAdmPhone] = useState("");
   const [admFee, setAdmFee] = useState("50000");
 
-  // Auto Question Paper Generator States
   const [paperTitle, setPaperTitle] = useState("Unit Test / Sessional Examination");
   const [paperSubject, setPaperSubject] = useState("");
   const [paperDuration, setPaperDuration] = useState("2 Hours");
@@ -469,7 +500,6 @@ export default function JMCTCampusERP() {
   const [generatedPaper, setGeneratedPaper] = useState<QuestionItem[] | null>(null);
   const [qBankUploadMsg, setQBankUploadMsg] = useState("");
 
-  // Timetable, HW, Peon, Guard, Inventory, HR, Notice States
   const [ttDay, setTtDay] = useState("Monday");
   const [ttTime, setTtTime] = useState("09:00 AM – 10:00 AM");
   const [ttSub, setTtSub] = useState("");
@@ -498,7 +528,6 @@ export default function JMCTCampusERP() {
   const [notMsg, setNotMsg] = useState("");
   const [notAud, setNotAud] = useState<CampusNotification["audience"]>("All");
 
-  // Restore Session & LocalStorage
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEYS.session);
@@ -540,7 +569,7 @@ export default function JMCTCampusERP() {
       loginId.trim().toUpperCase() !== expectedId ||
       loginPass.trim() !== expectedPass
     ) {
-      setLoginError(`Galat ID ya Password! (${expectedId} / ${expectedPass})`);
+      setLoginError(`Invalid credentials. Expected: ${expectedId} / ${expectedPass}`);
       return;
     }
     const newSession: DeptSession = {
@@ -567,11 +596,11 @@ export default function JMCTCampusERP() {
 
   const activeWing: Wing = session ? session.wing : selectedWing;
   const wingStudents = students.filter((s) => s.wing === activeWing);
+  const wingMeta = WING_META[activeWing];
 
-  // Handlers
   const handleAddAdmission = async (e: React.FormEvent) => {
     e.preventDefault();
-    const id = `JMCT-${WING_META[activeWing].prefix}-${Math.floor(400 + Math.random() * 500)}`;
+    const id = `JMCT-${wingMeta.prefix}-${Math.floor(400 + Math.random() * 500)}`;
     const newStudent: Student = {
       id,
       name: admName,
@@ -634,7 +663,6 @@ export default function JMCTCampusERP() {
     setReceiptStudent(updated);
   };
 
-  // Word / PDF Upload & Auto Extract Questions
   const handleQBankFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -660,12 +688,12 @@ export default function JMCTCampusERP() {
         const matches = content.match(/\(([^()]{15,300})\)/g) || [];
         rawText = matches.map((m) => m.slice(1, -1)).join("\n");
         if (!rawText.trim()) {
-          setQBankUploadMsg("Note: Yeh scanned PDF hai. Kripya Word (.docx) ya text PDF upload karein.");
+          setQBankUploadMsg("Scanned PDF detected. Please upload a Word (.docx) or text-based PDF.");
           setExtractingFile(false);
           return;
         }
       } else {
-        setQBankUploadMsg("Sirf .docx (Word), .pdf, ya .txt file upload karein.");
+        setQBankUploadMsg("Supported formats: .docx, .pdf, .txt");
         setExtractingFile(false);
         return;
       }
@@ -676,7 +704,7 @@ export default function JMCTCampusERP() {
         .filter((l) => l.length >= 10);
 
       if (lines.length === 0) {
-        setQBankUploadMsg("File me koi clear question text nahi mila.");
+        setQBankUploadMsg("No readable questions found in this file.");
         setExtractingFile(false);
         return;
       }
@@ -698,9 +726,9 @@ export default function JMCTCampusERP() {
       });
 
       setQuestions((prev) => [...newItems, ...prev]);
-      setQBankUploadMsg(`✅ ${file.name} se ${newItems.length} questions extract aur save ho gaye!`);
+      setQBankUploadMsg(`${newItems.length} questions imported from ${file.name}.`);
     } catch {
-      setQBankUploadMsg("File read karne me error aaya. Terminal me 'npm install mammoth' check karein.");
+      setQBankUploadMsg("Could not read file. Run 'npm install mammoth' if not installed.");
     } finally {
       setExtractingFile(false);
       e.target.value = "";
@@ -721,7 +749,7 @@ export default function JMCTCampusERP() {
     });
 
     if (pool.length === 0) {
-      setQBankUploadMsg("Is wing/subject me questions nahi mile. Pehle Word/PDF upload karein.");
+      setQBankUploadMsg("No questions found for this wing/subject. Upload a Word/PDF file first.");
       return;
     }
 
@@ -741,96 +769,166 @@ export default function JMCTCampusERP() {
     setGeneratedPaper(picked);
   };
 
+  const visibleDepts = ALL_DEPTS.filter(
+    (k) => deptFilter === "All" || DEPT_CONFIG[k].group === deptFilter
+  );
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 font-sans antialiased">
-      {/* HEADER */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between print:hidden">
-        <div
-          onClick={() => !session && setView("portal")}
-          className="flex items-center gap-2.5 cursor-pointer"
-        >
+    <div className="min-h-screen bg-[#f4f6f9] text-slate-900 font-sans antialiased">
+      {/* TOP INSTITUTIONAL BAR */}
+      <div className="bg-slate-950 text-slate-300 text-[11px] py-1.5 px-6 flex items-center justify-between print:hidden">
+        <span>JMCT Group of Institutions • Wadala Road, Nashik</span>
+        <span className="hidden sm:inline font-mono text-amber-300">Academic Session 2026–27</span>
+      </div>
+
+      {/* MAIN HEADER */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs print:hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div
-            className={`w-9 h-9 rounded-lg flex items-center justify-center text-amber-300 font-black ${
-              session ? WING_META[session.wing].headerBg : "bg-[#0F294A]"
-            }`}
+            onClick={() => !session && setView("portal")}
+            className="flex items-center gap-3 cursor-pointer"
           >
-            {session ? session.wing[0] : "J"}
+            <div
+              className={`w-10 h-10 rounded-lg flex items-center justify-center text-amber-300 font-black text-sm shadow-sm ${
+                session ? wingMeta.headerBg : "bg-[#0F294A]"
+              }`}
+            >
+              {session ? wingMeta.prefix : "JM"}
+            </div>
+            <div>
+              <p className="font-bold text-sm sm:text-base tracking-tight text-slate-900 leading-tight">
+                {session
+                  ? `${wingMeta.name} — ${DEPT_CONFIG[session.dept].title}`
+                  : "JMCT Campus Management Portal"}
+              </p>
+              <p className="text-[11px] text-slate-500">
+                {session
+                  ? `${session.loginId} • Officer: ${session.officerName}`
+                  : "Role-Isolated Institutional ERP • CBSE • PCI • MSBTE"}
+              </p>
+            </div>
           </div>
-          <div>
-            <p className="font-black text-sm leading-none">
-              {session
-                ? `${WING_META[session.wing].name} — ${DEPT_CONFIG[session.dept].title}`
-                : "JMCT Campus ERP"}
-            </p>
-            <p className="text-[10px] font-bold text-slate-500">
-              {session
-                ? `${session.loginId} • ${session.officerName}`
-                : "11 Separate Department Logins per Wing"}
-            </p>
-          </div>
+
+          {session ? (
+            <button
+              onClick={handleLogout}
+              className="px-4 py-2 rounded-lg bg-slate-900 hover:bg-rose-700 text-white text-xs font-semibold transition cursor-pointer"
+            >
+              Sign Out
+            </button>
+          ) : (
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              System Operational
+            </span>
+          )}
         </div>
-        {session && (
-          <button
-            onClick={handleLogout}
-            className="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold cursor-pointer"
-          >
-            Logout
-          </button>
-        )}
       </header>
 
-      {/* ================= 1. PORTAL VIEW ================= */}
+      {/* ================= 1. PORTAL ================= */}
       {view === "portal" && (
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-          <div className="text-center space-y-2">
-            <h1 className="text-3xl font-black text-slate-900">
-              Department-Wise Isolated ERP Logins
-            </h1>
-            <p className="text-sm text-slate-600">
-              Pehle Wing chunein, phir jis department me kaam karna hai uske alag login par click karein.
-            </p>
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+          {/* Hero Banner */}
+          <div className={`rounded-2xl bg-gradient-to-r ${wingMeta.heroGradient} text-white p-7 sm:p-10 shadow-lg flex flex-col lg:flex-row lg:items-end justify-between gap-6`}>
+            <div className="space-y-3 max-w-2xl">
+              <span className="inline-block px-3 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-semibold tracking-wider uppercase text-amber-300">
+                {wingMeta.board} Wing • Isolated Department Access
+              </span>
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+                {wingMeta.name}
+              </h1>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                Select your department below to sign in to a dedicated, single-purpose workspace. Data and operations stay strictly isolated per wing and department.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 text-center shrink-0">
+              <div className="bg-white/10 border border-white/15 rounded-xl px-4 py-3">
+                <p className="text-2xl font-bold">{wingStudents.length}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-300">Students</p>
+              </div>
+              <div className="bg-white/10 border border-white/15 rounded-xl px-4 py-3">
+                <p className="text-2xl font-bold">11</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-300">Desks</p>
+              </div>
+              <div className="bg-white/10 border border-white/15 rounded-xl px-4 py-3">
+                <p className="text-2xl font-bold">{wingMeta.board}</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-300">Board</p>
+              </div>
+            </div>
           </div>
 
-          <div className="flex justify-center gap-2">
-            {(["School", "Pharmacy", "Polytechnic"] as Wing[]).map((w) => (
-              <button
-                key={w}
-                onClick={() => setSelectedWing(w)}
-                className={`px-5 py-2.5 rounded-xl text-sm font-black border cursor-pointer transition ${
-                  selectedWing === w
-                    ? `${WING_META[w].buttonBg} text-white border-transparent shadow`
-                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
-                }`}
-              >
-                {w} ({WING_META[w].board})
-              </button>
-            ))}
+          {/* Wing Switcher + Category Filter */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+            <div className="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+              {(["School", "Pharmacy", "Polytechnic"] as Wing[]).map((w) => (
+                <button
+                  key={w}
+                  onClick={() => setSelectedWing(w)}
+                  className={`px-4 py-2 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    selectedWing === w
+                      ? `${WING_META[w].button} text-white shadow-xs`
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {w} ({WING_META[w].board})
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(["All", "Academic", "Administration", "Operations"] as const).map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setDeptFilter(cat)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                    deptFilter === cat
+                      ? "bg-slate-900 text-white border-slate-900"
+                      : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {ALL_DEPTS.map((deptKey) => {
+          {/* Department Cards */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleDepts.map((deptKey) => {
               const d = DEPT_CONFIG[deptKey];
-              const demoId = `${d.code}-${WING_META[selectedWing].prefix}-01`;
+              const demoId = `${d.code}-${wingMeta.prefix}-01`;
               return (
                 <div
                   key={deptKey}
-                  className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4 shadow-xs hover:shadow-md transition"
+                  className="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-slate-300 transition"
                 >
-                  <div className="space-y-2">
-                    <span className={`inline-block px-2.5 py-0.5 rounded-lg border text-[10px] font-black uppercase ${d.color}`}>
-                      {selectedWing} • {d.code}
-                    </span>
-                    <h2 className="text-lg font-black text-slate-900">{d.title}</h2>
-                    <p className="text-xs text-slate-500">{d.subtitle}</p>
-                    <p className="text-[11px] font-mono bg-slate-50 p-2 rounded-lg border border-slate-100 text-slate-700">
-                      ID: <strong>{demoId}</strong> | Pass: <strong>{d.pass}</strong>
-                    </p>
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between">
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-800">
+                        {d.icon}
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                        {d.group}
+                      </span>
+                    </div>
+
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900">{d.title}</h2>
+                      <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">{d.subtitle}</p>
+                    </div>
+
+                    <div className="bg-slate-50 border border-slate-100 rounded-xl p-2.5 text-[11px] flex items-center justify-between font-mono text-slate-700">
+                      <span>ID: <strong>{demoId}</strong></span>
+                      <span>Pass: <strong>{d.pass}</strong></span>
+                    </div>
                   </div>
+
                   <button
                     onClick={() => openDeptLogin(selectedWing, deptKey)}
-                    className={`w-full py-2.5 rounded-xl text-white font-black text-xs cursor-pointer ${WING_META[selectedWing].buttonBg}`}
+                    className={`w-full mt-4 py-2.5 rounded-xl text-white font-semibold text-xs transition cursor-pointer ${wingMeta.button}`}
                   >
-                    Open {d.title} Login →
+                    Sign in to {d.title} →
                   </button>
                 </div>
               );
@@ -839,98 +937,103 @@ export default function JMCTCampusERP() {
         </main>
       )}
 
-      {/* ================= 2. LOGIN SCREEN ================= */}
+      {/* ================= 2. LOGIN ================= */}
       {view === "login" && (
         <main className="max-w-md mx-auto px-4 py-14">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-lg p-7 space-y-5">
-            <div className="border-b border-slate-100 pb-4 flex justify-between items-start">
-              <div>
-                <span className={`inline-block px-2.5 py-0.5 rounded border text-[10px] font-black uppercase ${DEPT_CONFIG[selectedDept].color}`}>
-                  {selectedWing} • {DEPT_CONFIG[selectedDept].code}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+            <div className={`${wingMeta.headerBg} text-white px-7 py-6 space-y-1`}>
+              <div className="flex justify-between items-start">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                  {selectedWing} Wing • {DEPT_CONFIG[selectedDept].code}
                 </span>
-                <h1 className="text-2xl font-black text-slate-900 mt-1">
-                  {DEPT_CONFIG[selectedDept].title}
-                </h1>
-                <p className="text-xs text-slate-500">
-                  {DEPT_CONFIG[selectedDept].subtitle}
-                </p>
+                <button
+                  onClick={() => setView("portal")}
+                  className="text-xs text-slate-200 hover:text-white cursor-pointer"
+                >
+                  ← All Desks
+                </button>
               </div>
-              <button
-                onClick={() => setView("portal")}
-                className="text-xs font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
-              >
-                ← Back
-              </button>
+              <h1 className="text-xl font-bold">{DEPT_CONFIG[selectedDept].title}</h1>
+              <p className="text-xs text-slate-300">{DEPT_CONFIG[selectedDept].subtitle}</p>
             </div>
 
-            {loginError && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold">
-                ⚠️ {loginError}
-              </div>
-            )}
+            <div className="p-7 space-y-4">
+              {loginError && (
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                  {loginError}
+                </div>
+              )}
 
-            <form onSubmit={handleDeptLogin} className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-slate-700">Department Login ID</label>
-                <input
-                  required
-                  type="text"
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-sm font-bold"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-bold text-slate-700">Password</label>
-                <input
-                  required
-                  type="password"
-                  value={loginPass}
-                  onChange={(e) => setLoginPass(e.target.value)}
-                  className="w-full mt-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold"
-                />
-              </div>
-              <button
-                type="submit"
-                className={`w-full py-3 rounded-xl text-white font-black text-sm cursor-pointer ${WING_META[selectedWing].buttonBg}`}
-              >
-                Login to {DEPT_CONFIG[selectedDept].title} →
-              </button>
-            </form>
+              <form onSubmit={handleDeptLogin} className="space-y-4">
+                <div>
+                  <label className="text-xs font-semibold text-slate-700">Department Login ID</label>
+                  <input
+                    required
+                    type="text"
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                    className="w-full mt-1.5 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 font-mono text-sm font-semibold focus:bg-white focus:border-slate-900 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-slate-700">Password</label>
+                  <input
+                    required
+                    type="password"
+                    value={loginPass}
+                    onChange={(e) => setLoginPass(e.target.value)}
+                    className="w-full mt-1.5 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 text-sm font-semibold focus:bg-white focus:border-slate-900 outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className={`w-full py-3 rounded-lg text-white font-semibold text-sm transition cursor-pointer ${wingMeta.button}`}
+                >
+                  Enter {DEPT_CONFIG[selectedDept].title}
+                </button>
+              </form>
+            </div>
           </div>
         </main>
       )}
 
-      {/* ================= 3. ISOLATED DEPARTMENT DESKS ================= */}
+      {/* ================= 3. DEDICATED WORKSPACE ================= */}
       {view === "desk" && session && (
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-          {/* ADMISSION DESK */}
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+          {/* ADMISSION */}
           {session.dept === "admission" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
                 onSubmit={handleAddAdmission}
-                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4"
               >
-                <h2 className="text-lg font-black">+ New {activeWing} Admission</h2>
-                <input required value={admName} onChange={(e) => setAdmName(e.target.value)} placeholder="Student Full Name" className="w-full p-2.5 border rounded-xl text-sm" />
-                <input value={admCourse} onChange={(e) => setAdmCourse(e.target.value)} placeholder={WING_COURSES[activeWing][0]} className="w-full p-2.5 border rounded-xl text-sm" />
-                <input required value={admPhone} onChange={(e) => setAdmPhone(e.target.value)} placeholder="Phone Number" className="w-full p-2.5 border rounded-xl text-sm" />
-                <input required type="number" value={admFee} onChange={(e) => setAdmFee(e.target.value)} placeholder="Annual Fee (₹)" className="w-full p-2.5 border rounded-xl text-sm" />
-                <button type="submit" className={`w-full py-2.5 rounded-xl text-white font-black text-sm cursor-pointer ${WING_META[activeWing].buttonBg}`}>
-                  Confirm Admission
+                <div className="border-b border-slate-100 pb-3">
+                  <h2 className="text-base font-bold text-slate-900">New Student Enrollment</h2>
+                  <p className="text-xs text-slate-500">{activeWing} Wing ({wingMeta.board})</p>
+                </div>
+                <input required value={admName} onChange={(e) => setAdmName(e.target.value)} placeholder="Student Full Name" className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-slate-900" />
+                <input value={admCourse} onChange={(e) => setAdmCourse(e.target.value)} placeholder={WING_COURSES[activeWing][0]} className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-slate-900" />
+                <input required value={admPhone} onChange={(e) => setAdmPhone(e.target.value)} placeholder="Parent Mobile Number" className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-slate-900" />
+                <input required type="number" value={admFee} onChange={(e) => setAdmFee(e.target.value)} placeholder="Annual Fee (₹)" className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:border-slate-900" />
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold text-sm cursor-pointer ${wingMeta.button}`}>
+                  Register Student
                 </button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                <div className="p-4 border-b font-black text-sm">{activeWing} Enrolled Students ({wingStudents.length})</div>
-                <div className="divide-y">
+
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                  <h2 className="font-bold text-sm text-slate-900">Enrolled Students ({wingStudents.length})</h2>
+                  <span className="text-[11px] font-semibold text-slate-500">{activeWing} Directory</span>
+                </div>
+                <div className="divide-y divide-slate-100">
                   {wingStudents.map((s) => (
-                    <div key={s.id} className="p-4 flex justify-between text-xs">
+                    <div key={s.id} className="px-6 py-4 flex justify-between items-center text-xs hover:bg-slate-50">
                       <div>
-                        <span className="font-mono font-bold text-indigo-700 mr-2">{s.id}</span>
-                        <strong className="text-slate-900">{s.name}</strong>
-                        <p className="text-slate-500">{s.course} • Ph: {s.phone}</p>
+                        <span className="font-mono font-bold text-slate-700 mr-2.5">{s.id}</span>
+                        <strong className="text-slate-900 text-sm">{s.name}</strong>
+                        <p className="text-slate-500 mt-0.5">{s.course} • Ph: {s.phone}</p>
                       </div>
-                      <span className="font-bold text-emerald-700">Enrolled</span>
+                      <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Active</span>
                     </div>
                   ))}
                 </div>
@@ -938,139 +1041,162 @@ export default function JMCTCampusERP() {
             </div>
           )}
 
-          {/* FEE & ACCOUNTS DESK */}
+          {/* FEES */}
           {session.dept === "fees" && (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-              <div className="p-4 border-b flex justify-between items-center">
-                <h2 className="font-black text-base">{activeWing} Fee & Accounts Ledger</h2>
-                <div className="flex gap-1 text-xs font-bold">
-                  {(["All", "Due", "Paid"] as FeeFilter[]).map((f) => (
-                    <button key={f} onClick={() => setFeeFilter(f)} className={`px-3 py-1 rounded-lg cursor-pointer ${feeFilter === f ? "bg-slate-900 text-white" : "bg-slate-100"}`}>
-                      {f}
-                    </button>
-                  ))}
+            <div className="space-y-5">
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                  <p className="text-[11px] font-semibold uppercase text-slate-500">Total Collected</p>
+                  <p className="text-2xl font-bold text-emerald-700 mt-1">
+                    ₹{wingStudents.reduce((a, s) => a + s.paidFee, 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                  <p className="text-[11px] font-semibold uppercase text-slate-500">Pending Dues</p>
+                  <p className="text-2xl font-bold text-rose-700 mt-1">
+                    ₹{wingStudents.reduce((a, s) => a + Math.max(0, s.totalFee - s.paidFee), 0).toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                  <p className="text-[11px] font-semibold uppercase text-slate-500">Accounts Officer</p>
+                  <p className="text-base font-bold text-slate-900 mt-2">{session.officerName}</p>
                 </div>
               </div>
-              <div className="divide-y">
-                {wingStudents
-                  .filter((s) => {
-                    const due = Math.max(0, s.totalFee - s.paidFee);
-                    return feeFilter === "All" ? true : feeFilter === "Due" ? due > 0 : due === 0;
-                  })
-                  .map((s) => {
-                    const due = Math.max(0, s.totalFee - s.paidFee);
-                    return (
-                      <div key={s.id} className="p-4 flex justify-between items-center text-xs">
-                        <div>
-                          <span className="font-mono font-bold text-indigo-700 mr-2">{s.id}</span>
-                          <strong>{s.name}</strong>
-                          <p className="text-slate-500">Paid: ₹{s.paidFee.toLocaleString("en-IN")} / ₹{s.totalFee.toLocaleString("en-IN")}</p>
-                        </div>
-                        <div className="space-x-2">
-                          {due > 0 && (
-                            <button onClick={() => { setPayingStudent(s); setPayAmount(String(due)); }} className="px-3 py-1.5 rounded-lg bg-amber-400 font-black cursor-pointer">
-                              Collect ₹{due}
-                            </button>
-                          )}
-                          <button onClick={() => setReceiptStudent(s)} className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold cursor-pointer">Receipt</button>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-            </div>
-          )}
 
-          {/* ATTENDANCE DESK */}
-          {session.dept === "attendance" && (
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-              <div className="p-4 border-b font-black text-base">{activeWing} Daily Attendance ({wingStudents.length})</div>
-              <div className="divide-y">
-                {wingStudents.map((s) => (
-                  <div key={s.id} className="p-4 flex justify-between items-center text-xs">
-                    <div>
-                      <span className="font-mono font-bold text-indigo-700 mr-2">{s.id}</span>
-                      <strong>{s.name}</strong>
-                      <p className="text-slate-500">{s.course} • {s.presentDays}/{s.totalDays} days ({Math.round((s.presentDays / s.totalDays) * 100)}%)</p>
-                    </div>
-                    <div className="flex gap-1.5">
-                      <button onClick={() => markAttendance(s.id, "Present")} className={`px-3 py-1.5 rounded-lg font-extrabold cursor-pointer ${s.todayStatus === "Present" ? "bg-emerald-600 text-white" : "bg-slate-100"}`}>Present</button>
-                      <button onClick={() => markAttendance(s.id, "Absent")} className={`px-3 py-1.5 rounded-lg font-extrabold cursor-pointer ${s.todayStatus === "Absent" ? "bg-rose-600 text-white" : "bg-slate-100"}`}>Absent</button>
-                    </div>
+              <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                  <h2 className="font-bold text-sm">{activeWing} Fee Ledger</h2>
+                  <div className="flex gap-1 text-xs font-semibold">
+                    {(["All", "Due", "Paid"] as FeeFilter[]).map((f) => (
+                      <button key={f} onClick={() => setFeeFilter(f)} className={`px-3 py-1 rounded-lg cursor-pointer ${feeFilter === f ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600"}`}>
+                        {f}
+                      </button>
+                    ))}
                   </div>
-                ))}
+                </div>
+                <div className="divide-y divide-slate-100">
+                  {wingStudents
+                    .filter((s) => {
+                      const due = Math.max(0, s.totalFee - s.paidFee);
+                      return feeFilter === "All" ? true : feeFilter === "Due" ? due > 0 : due === 0;
+                    })
+                    .map((s) => {
+                      const due = Math.max(0, s.totalFee - s.paidFee);
+                      return (
+                        <div key={s.id} className="px-6 py-4 flex flex-wrap justify-between items-center gap-3 text-xs hover:bg-slate-50">
+                          <div>
+                            <span className="font-mono font-bold text-slate-700 mr-2">{s.id}</span>
+                            <strong className="text-sm text-slate-900">{s.name}</strong>
+                            <p className="text-slate-500 mt-0.5">Paid: ₹{s.paidFee.toLocaleString("en-IN")} of ₹{s.totalFee.toLocaleString("en-IN")}</p>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            {due > 0 ? (
+                              <button onClick={() => { setPayingStudent(s); setPayAmount(String(due)); }} className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold cursor-pointer">
+                                Collect ₹{due.toLocaleString("en-IN")}
+                              </button>
+                            ) : (
+                              <span className="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Cleared</span>
+                            )}
+                            <button onClick={() => setReceiptStudent(s)} className="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">Receipt</button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                </div>
               </div>
             </div>
           )}
 
-          {/* QUESTION BANK & AUTO PAPER GENERATOR DESK */}
+          {/* ATTENDANCE */}
+          {session.dept === "attendance" && (
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+              <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <div>
+                  <h2 className="font-bold text-base text-slate-900">{activeWing} Daily Attendance</h2>
+                  <p className="text-xs text-slate-500">Faculty: {session.officerName}</p>
+                </div>
+                <span className="text-xs font-semibold text-slate-600">{wingStudents.length} Students</span>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {wingStudents.map((s) => {
+                  const pct = Math.round((s.presentDays / s.totalDays) * 100);
+                  return (
+                    <div key={s.id} className="px-6 py-4 flex justify-between items-center text-xs hover:bg-slate-50">
+                      <div>
+                        <span className="font-mono font-bold text-slate-700 mr-2">{s.id}</span>
+                        <strong className="text-sm text-slate-900">{s.name}</strong>
+                        <p className="text-slate-500 mt-0.5">{s.course} • {s.presentDays}/{s.totalDays} days (<span className={pct < 75 ? "text-rose-600 font-bold" : "text-emerald-700 font-bold"}>{pct}%</span>)</p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button onClick={() => markAttendance(s.id, "Present")} className={`px-4 py-1.5 rounded-lg font-semibold border cursor-pointer transition ${s.todayStatus === "Present" ? "bg-emerald-700 text-white border-emerald-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`}>Present</button>
+                        <button onClick={() => markAttendance(s.id, "Absent")} className={`px-4 py-1.5 rounded-lg font-semibold border cursor-pointer transition ${s.todayStatus === "Absent" ? "bg-rose-700 text-white border-rose-700" : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"}`}>Absent</button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* QUESTION BANK & PAPER GENERATOR */}
           {session.dept === "qbank" && (
             <div className="space-y-6">
               <div className="grid lg:grid-cols-12 gap-6 print:hidden">
-                <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
                   <div>
-                    <h2 className="text-lg font-black text-slate-900">1. Upload Word / PDF File</h2>
-                    <p className="text-xs text-slate-500">
-                      Teacher sirf `.docx` (Word) ya `.pdf` upload karengi — system questions khud nikaal kar save kar lega.
-                    </p>
+                    <h2 className="text-base font-bold text-slate-900">1. Import Question Bank (.docx / .pdf)</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">Upload a Word or text PDF file; questions are extracted automatically.</p>
                   </div>
                   <input
                     type="text"
                     value={paperSubject}
                     onChange={(e) => setPaperSubject(e.target.value)}
-                    placeholder="Subject Name (optional, e.g. Mathematics)"
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold"
+                    placeholder="Subject Name (e.g. Mathematics)"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold outline-none focus:border-slate-900"
                   />
-                  <label className="block border-2 border-dashed border-indigo-300 bg-indigo-50/50 hover:bg-indigo-50 rounded-2xl p-6 text-center cursor-pointer transition">
-                    <p className="text-sm font-black text-indigo-900">
-                      {extractingFile ? "Reading file..." : "Click to Upload .docx / .pdf"}
+                  <label className="block border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 rounded-xl p-6 text-center cursor-pointer transition">
+                    <p className="text-sm font-bold text-slate-800">
+                      {extractingFile ? "Processing file..." : "Choose Word (.docx) or PDF"}
                     </p>
                     <p className="text-[11px] text-slate-500 mt-1">
-                      Har question nayi line me hona chahiye (e.g. `1. Define Osmosis (5 marks)`)
+                      Format: 1. Question text here (5 marks)
                     </p>
-                    <input
-                      type="file"
-                      accept=".docx,.pdf,.txt"
-                      onChange={handleQBankFileUpload}
-                      className="hidden"
-                    />
+                    <input type="file" accept=".docx,.pdf,.txt" onChange={handleQBankFileUpload} className="hidden" />
                   </label>
-                  {uploadedFileName && <p className="text-[11px] font-bold text-slate-600">Last file: {uploadedFileName}</p>}
+                  {uploadedFileName && <p className="text-[11px] text-slate-600">Selected: <strong>{uploadedFileName}</strong></p>}
                   {qBankUploadMsg && (
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
+                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
                       {qBankUploadMsg}
                     </div>
                   )}
                 </div>
 
-                <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+                <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
                   <div>
-                    <h2 className="text-lg font-black text-slate-900">2. Auto-Generate Question Paper</h2>
-                    <p className="text-xs text-slate-500">
-                      Marks aur exam heading dalein — system apne aap question paper taiyar kar dega.
-                    </p>
+                    <h2 className="text-base font-bold text-slate-900">2. Configure & Generate Paper</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">Set total marks and exam heading to generate a formatted printable paper.</p>
                   </div>
                   <div className="grid sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600">Exam Title</label>
-                      <input type="text" value={paperTitle} onChange={(e) => setPaperTitle(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border text-xs font-bold" />
+                      <label className="text-[11px] font-semibold text-slate-600">Exam Title</label>
+                      <input type="text" value={paperTitle} onChange={(e) => setPaperTitle(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600">Duration</label>
-                      <input type="text" value={paperDuration} onChange={(e) => setPaperDuration(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border text-xs font-bold" />
+                      <label className="text-[11px] font-semibold text-slate-600">Duration</label>
+                      <input type="text" value={paperDuration} onChange={(e) => setPaperDuration(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
                     </div>
                     <div>
-                      <label className="text-[11px] font-bold text-slate-600">Total Marks</label>
-                      <input type="number" value={paperTotalMarks} onChange={(e) => setPaperTotalMarks(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border text-xs font-bold" />
+                      <label className="text-[11px] font-semibold text-slate-600">Total Marks</label>
+                      <input type="number" value={paperTotalMarks} onChange={(e) => setPaperTotalMarks(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold" />
                     </div>
                   </div>
                   <div className="flex flex-wrap gap-2 pt-2">
-                    <button type="button" onClick={handleAutoGeneratePaper} className={`px-5 py-2.5 rounded-xl text-white font-black text-xs cursor-pointer ${WING_META[activeWing].buttonBg}`}>
-                      Auto Generate Question Paper →
+                    <button type="button" onClick={handleAutoGeneratePaper} className={`px-5 py-2.5 rounded-lg text-white font-semibold text-xs cursor-pointer ${wingMeta.button}`}>
+                      Generate Question Paper
                     </button>
                     {generatedPaper && (
-                      <button type="button" onClick={() => window.print()} className="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-black text-xs cursor-pointer">
-                        Print / Save as PDF
+                      <button type="button" onClick={() => window.print()} className="px-5 py-2.5 rounded-lg bg-slate-900 text-white font-semibold text-xs cursor-pointer">
+                        Print / Save PDF
                       </button>
                     )}
                   </div>
@@ -1078,25 +1204,30 @@ export default function JMCTCampusERP() {
               </div>
 
               {generatedPaper && (
-                <div className="bg-white rounded-2xl border-2 border-slate-800 p-8 space-y-5 shadow-md print:border-none print:shadow-none print:p-0">
+                <div className="bg-white rounded-xl border border-slate-300 p-8 sm:p-10 space-y-6 shadow-md print:border-none print:shadow-none print:p-0">
                   <div className="text-center border-b-2 border-slate-900 pb-4 space-y-1">
-                    <p className="text-[11px] font-black uppercase tracking-widest text-slate-600">
-                      JMCT Group of Institutions • {WING_META[activeWing].board} Wing
+                    <p className="text-[11px] font-bold uppercase tracking-widest text-slate-600">
+                      JMCT Group of Institutions • {wingMeta.board} Wing
                     </p>
-                    <h2 className="text-2xl font-black text-slate-900">{WING_META[activeWing].name}</h2>
-                    <p className="text-sm font-bold text-slate-700">{paperTitle}</p>
-                    <div className="flex justify-between text-xs font-extrabold pt-2 px-2">
-                      <span>Subject: {paperSubject || "Mixed / General"}</span>
+                    <h2 className="text-2xl font-bold text-slate-900">{wingMeta.name}</h2>
+                    <p className="text-sm font-semibold text-slate-700">{paperTitle}</p>
+                    <div className="flex justify-between text-xs font-bold pt-3 border-t border-slate-200 mt-3">
+                      <span>Subject: {paperSubject || "General"}</span>
                       <span>Time: {paperDuration}</span>
                       <span>Max Marks: {generatedPaper.reduce((sum, q) => sum + q.marks, 0)}</span>
                     </div>
                   </div>
-                  <ol className="space-y-4 list-decimal pl-6 text-sm">
+
+                  <p className="text-xs italic text-slate-600">
+                    Instructions: All questions are compulsory. Figures to the right indicate full marks.
+                  </p>
+
+                  <ol className="space-y-4 list-decimal pl-6 text-sm leading-relaxed">
                     {generatedPaper.map((q) => (
-                      <li key={q.id} className="font-semibold text-slate-900">
-                        <div className="flex justify-between items-start gap-4">
+                      <li key={q.id} className="font-medium text-slate-900">
+                        <div className="flex justify-between items-start gap-6">
                           <span>{q.questionText}</span>
-                          <span className="font-black text-xs whitespace-nowrap">[{q.marks} Marks]</span>
+                          <span className="font-bold text-xs whitespace-nowrap">[{q.marks}]</span>
                         </div>
                       </li>
                     ))}
@@ -1106,7 +1237,7 @@ export default function JMCTCampusERP() {
             </div>
           )}
 
-          {/* TIMETABLE DESK */}
+          {/* TIMETABLE */}
           {session.dept === "timetable" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
@@ -1118,27 +1249,27 @@ export default function JMCTCampusERP() {
                   ]);
                   setTtSub("");
                 }}
-                className="lg:col-span-4 bg-white p-5 rounded-2xl border space-y-3 text-xs"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3 text-xs"
               >
-                <h2 className="font-black text-sm">+ Add Period</h2>
-                <select value={ttDay} onChange={(e) => setTtDay(e.target.value)} className="w-full p-2 border rounded-xl">{DAYS_OF_WEEK.map((d) => <option key={d}>{d}</option>)}</select>
-                <input required value={ttTime} onChange={(e) => setTtTime(e.target.value)} placeholder="Time" className="w-full p-2 border rounded-xl" />
-                <input required value={ttSub} onChange={(e) => setTtSub(e.target.value)} placeholder="Subject" className="w-full p-2 border rounded-xl" />
-                <input value={ttRoom} onChange={(e) => setTtRoom(e.target.value)} placeholder="Room/Lab" className="w-full p-2 border rounded-xl" />
-                <button type="submit" className={`w-full py-2 rounded-xl text-white font-black cursor-pointer ${WING_META[activeWing].buttonBg}`}>Add Slot</button>
+                <h2 className="font-bold text-sm">Add Timetable Slot</h2>
+                <select value={ttDay} onChange={(e) => setTtDay(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-lg">{DAYS_OF_WEEK.map((d) => <option key={d}>{d}</option>)}</select>
+                <input required value={ttTime} onChange={(e) => setTtTime(e.target.value)} placeholder="Time Slot" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <input required value={ttSub} onChange={(e) => setTtSub(e.target.value)} placeholder="Subject" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <input value={ttRoom} onChange={(e) => setTtRoom(e.target.value)} placeholder="Room / Lab" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold cursor-pointer ${wingMeta.button}`}>Save Slot</button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border divide-y">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
                 {timetables.filter((t) => t.wing === activeWing).map((t) => (
-                  <div key={t.id} className="p-4 text-xs flex justify-between">
-                    <div><strong>{t.subject}</strong><p className="text-slate-500">{t.day} • {t.timing} • {t.roomOrLab}</p></div>
-                    <span className="font-bold text-indigo-700">{t.className}</span>
+                  <div key={t.id} className="px-6 py-4 text-xs flex justify-between items-center">
+                    <div><strong className="text-sm text-slate-900">{t.subject}</strong><p className="text-slate-500 mt-0.5">{t.day} • {t.timing} • {t.roomOrLab}</p></div>
+                    <span className="font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">{t.className}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* HOMEWORK DESK */}
+          {/* HOMEWORK */}
           {session.dept === "homework" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
@@ -1150,20 +1281,20 @@ export default function JMCTCampusERP() {
                   ]);
                   setHwSub(""); setHwTitle("");
                 }}
-                className="lg:col-span-4 bg-white p-5 rounded-2xl border space-y-3 text-xs"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3 text-xs"
               >
-                <h2 className="font-black text-sm">+ Assign Homework</h2>
-                <input required value={hwSub} onChange={(e) => setHwSub(e.target.value)} placeholder="Subject" className="w-full p-2 border rounded-xl" />
-                <textarea required value={hwTitle} onChange={(e) => setHwTitle(e.target.value)} placeholder="Homework Details" className="w-full p-2 border rounded-xl" />
-                <input type="date" value={hwDate} onChange={(e) => setHwDate(e.target.value)} className="w-full p-2 border rounded-xl" />
-                <button type="submit" className={`w-full py-2 rounded-xl text-white font-black cursor-pointer ${WING_META[activeWing].buttonBg}`}>Publish</button>
+                <h2 className="font-bold text-sm">Assign Homework</h2>
+                <input required value={hwSub} onChange={(e) => setHwSub(e.target.value)} placeholder="Subject" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <textarea required value={hwTitle} onChange={(e) => setHwTitle(e.target.value)} placeholder="Assignment details" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <input type="date" value={hwDate} onChange={(e) => setHwDate(e.target.value)} className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold cursor-pointer ${wingMeta.button}`}>Publish Assignment</button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border divide-y">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
                 {homeworks.filter((h) => h.wing === activeWing).map((h) => (
-                  <div key={h.id} className="p-4 text-xs flex justify-between items-center">
-                    <div><strong>{h.title}</strong><p className="text-slate-500">{h.subject} • Due: {h.dueDate}</p></div>
-                    <button onClick={() => setHomeworks((p) => p.map((x) => x.id === h.id ? { ...x, completed: !x.completed } : x))} className={`px-3 py-1 rounded-lg font-bold cursor-pointer ${h.completed ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-800"}`}>
-                      {h.completed ? "Done" : "Mark Done"}
+                  <div key={h.id} className="px-6 py-4 text-xs flex justify-between items-center">
+                    <div><strong className="text-sm text-slate-900">{h.title}</strong><p className="text-slate-500 mt-0.5">{h.subject} • Due: {h.dueDate}</p></div>
+                    <button onClick={() => setHomeworks((p) => p.map((x) => x.id === h.id ? { ...x, completed: !x.completed } : x))} className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${h.completed ? "bg-emerald-700 text-white" : "bg-amber-100 text-amber-800"}`}>
+                      {h.completed ? "Completed" : "Mark Done"}
                     </button>
                   </div>
                 ))}
@@ -1171,7 +1302,7 @@ export default function JMCTCampusERP() {
             </div>
           )}
 
-          {/* PEON DUTY DESK */}
+          {/* PEON */}
           {session.dept === "peon" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
@@ -1183,19 +1314,19 @@ export default function JMCTCampusERP() {
                   ]);
                   setPeonZone(""); setPeonWork("");
                 }}
-                className="lg:col-span-4 bg-white p-5 rounded-2xl border space-y-3 text-xs"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3 text-xs"
               >
-                <h2 className="font-black text-sm">+ Add Duty Task</h2>
-                <input value={peonZone} onChange={(e) => setPeonZone(e.target.value)} placeholder="Zone / Floor" className="w-full p-2 border rounded-xl" />
-                <input required value={peonWork} onChange={(e) => setPeonWork(e.target.value)} placeholder="Task Details" className="w-full p-2 border rounded-xl" />
-                <button type="submit" className={`w-full py-2 rounded-xl text-white font-black cursor-pointer ${WING_META[activeWing].buttonBg}`}>Add Task</button>
+                <h2 className="font-bold text-sm">Add Duty Task</h2>
+                <input value={peonZone} onChange={(e) => setPeonZone(e.target.value)} placeholder="Zone / Floor" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <input required value={peonWork} onChange={(e) => setPeonWork(e.target.value)} placeholder="Task Details" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold cursor-pointer ${wingMeta.button}`}>Add Duty</button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border divide-y">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
                 {peonTasks.filter((t) => t.wing === activeWing).map((t) => (
-                  <div key={t.id} className="p-4 text-xs flex justify-between items-center">
-                    <div><strong>{t.locationTask}</strong><p className="text-slate-500">{t.staffName} • {t.zone}</p></div>
-                    <button onClick={() => setPeonTasks((p) => p.map((x) => x.id === t.id ? { ...x, done: !x.done } : x))} className={`px-3 py-1 rounded-lg font-bold cursor-pointer ${t.done ? "bg-emerald-600 text-white" : "bg-amber-100 text-amber-800"}`}>
-                      {t.done ? "Done" : "Mark Done"}
+                  <div key={t.id} className="px-6 py-4 text-xs flex justify-between items-center">
+                    <div><strong className="text-sm text-slate-900">{t.locationTask}</strong><p className="text-slate-500 mt-0.5">{t.staffName} • {t.zone}</p></div>
+                    <button onClick={() => setPeonTasks((p) => p.map((x) => x.id === t.id ? { ...x, done: !x.done } : x))} className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${t.done ? "bg-emerald-700 text-white" : "bg-amber-100 text-amber-800"}`}>
+                      {t.done ? "Completed" : "Mark Done"}
                     </button>
                   </div>
                 ))}
@@ -1203,7 +1334,7 @@ export default function JMCTCampusERP() {
             </div>
           )}
 
-          {/* SECURITY / GATE PASS DESK */}
+          {/* GUARD */}
           {session.dept === "guard" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
@@ -1215,21 +1346,21 @@ export default function JMCTCampusERP() {
                   ]);
                   setVisName(""); setVisPurpose("");
                 }}
-                className="lg:col-span-4 bg-white p-5 rounded-2xl border space-y-3 text-xs"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3 text-xs"
               >
-                <h2 className="font-black text-sm">+ Log Gate Entry</h2>
-                <input required value={visName} onChange={(e) => setVisName(e.target.value)} placeholder="Visitor Name" className="w-full p-2 border rounded-xl" />
-                <select value={visRole} onChange={(e) => setVisRole(e.target.value as GatePass["roleType"])} className="w-full p-2 border rounded-xl">
+                <h2 className="font-bold text-sm">Log Gate Pass</h2>
+                <input required value={visName} onChange={(e) => setVisName(e.target.value)} placeholder="Visitor Name" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <select value={visRole} onChange={(e) => setVisRole(e.target.value as GatePass["roleType"])} className="w-full p-2.5 bg-slate-50 border rounded-lg">
                   <option>Parent</option><option>Student</option><option>Vendor</option><option>Visitor</option>
                 </select>
-                <input value={visPurpose} onChange={(e) => setVisPurpose(e.target.value)} placeholder="Purpose" className="w-full p-2 border rounded-xl" />
-                <button type="submit" className={`w-full py-2 rounded-xl text-white font-black cursor-pointer ${WING_META[activeWing].buttonBg}`}>Log Entry</button>
+                <input value={visPurpose} onChange={(e) => setVisPurpose(e.target.value)} placeholder="Purpose of Visit" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold cursor-pointer ${wingMeta.button}`}>Log Entry</button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border divide-y">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
                 {gatePasses.filter((g) => g.wing === activeWing).map((g) => (
-                  <div key={g.id} className="p-4 text-xs flex justify-between items-center">
-                    <div><strong>{g.visitorName} ({g.roleType})</strong><p className="text-slate-500">{g.purpose} • {g.time}</p></div>
-                    <button onClick={() => setGatePasses((p) => p.map((x) => x.id === g.id ? { ...x, status: x.status === "Inside" ? "Exited" : "Inside" } : x))} className={`px-3 py-1 rounded-lg font-bold cursor-pointer ${g.status === "Inside" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200"}`}>
+                  <div key={g.id} className="px-6 py-4 text-xs flex justify-between items-center">
+                    <div><strong className="text-sm text-slate-900">{g.visitorName} ({g.roleType})</strong><p className="text-slate-500 mt-0.5">{g.purpose} • {g.time}</p></div>
+                    <button onClick={() => setGatePasses((p) => p.map((x) => x.id === g.id ? { ...x, status: x.status === "Inside" ? "Exited" : "Inside" } : x))} className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${g.status === "Inside" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-200 text-slate-700"}`}>
                       {g.status}
                     </button>
                   </div>
@@ -1238,7 +1369,7 @@ export default function JMCTCampusERP() {
             </div>
           )}
 
-          {/* INVENTORY DESK */}
+          {/* INVENTORY */}
           {session.dept === "inventory" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
@@ -1250,28 +1381,28 @@ export default function JMCTCampusERP() {
                   ]);
                   setInvName("");
                 }}
-                className="lg:col-span-4 bg-white p-5 rounded-2xl border space-y-3 text-xs"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3 text-xs"
               >
-                <h2 className="font-black text-sm">+ Add Stock Item</h2>
-                <input required value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="Item Name" className="w-full p-2 border rounded-xl" />
+                <h2 className="font-bold text-sm">Add Stock Item</h2>
+                <input required value={invName} onChange={(e) => setInvName(e.target.value)} placeholder="Item Name" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
                 <div className="grid grid-cols-2 gap-2">
-                  <input type="number" value={invQty} onChange={(e) => setInvQty(e.target.value)} placeholder="Qty" className="w-full p-2 border rounded-xl" />
-                  <input value={invUnit} onChange={(e) => setInvUnit(e.target.value)} placeholder="Unit" className="w-full p-2 border rounded-xl" />
+                  <input type="number" value={invQty} onChange={(e) => setInvQty(e.target.value)} placeholder="Qty" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                  <input value={invUnit} onChange={(e) => setInvUnit(e.target.value)} placeholder="Unit" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
                 </div>
-                <button type="submit" className={`w-full py-2 rounded-xl text-white font-black cursor-pointer ${WING_META[activeWing].buttonBg}`}>Save Item</button>
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold cursor-pointer ${wingMeta.button}`}>Save Item</button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border divide-y">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
                 {inventory.filter((i) => i.wing === activeWing).map((i) => (
-                  <div key={i.id} className="p-4 text-xs flex justify-between">
-                    <div><strong>{i.itemName}</strong><p className="text-slate-500">{i.quantity} {i.unit}</p></div>
-                    <span className="font-bold">{i.status}</span>
+                  <div key={i.id} className="px-6 py-4 text-xs flex justify-between items-center">
+                    <div><strong className="text-sm text-slate-900">{i.itemName}</strong><p className="text-slate-500 mt-0.5">{i.quantity} {i.unit}</p></div>
+                    <span className="px-2.5 py-1 rounded-full bg-slate-100 font-semibold text-slate-700">{i.status}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* HR DESK */}
+          {/* HR */}
           {session.dept === "hr" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
@@ -1283,26 +1414,26 @@ export default function JMCTCampusERP() {
                   ]);
                   setHrName(""); setHrRole(""); setHrPhone("");
                 }}
-                className="lg:col-span-4 bg-white p-5 rounded-2xl border space-y-3 text-xs"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3 text-xs"
               >
-                <h2 className="font-black text-sm">+ Add Staff</h2>
-                <input required value={hrName} onChange={(e) => setHrName(e.target.value)} placeholder="Name" className="w-full p-2 border rounded-xl" />
-                <input required value={hrRole} onChange={(e) => setHrRole(e.target.value)} placeholder="Role" className="w-full p-2 border rounded-xl" />
-                <input value={hrPhone} onChange={(e) => setHrPhone(e.target.value)} placeholder="Phone" className="w-full p-2 border rounded-xl" />
-                <button type="submit" className={`w-full py-2 rounded-xl text-white font-black cursor-pointer ${WING_META[activeWing].buttonBg}`}>Add Staff</button>
+                <h2 className="font-bold text-sm">Add Staff Member</h2>
+                <input required value={hrName} onChange={(e) => setHrName(e.target.value)} placeholder="Full Name" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <input required value={hrRole} onChange={(e) => setHrRole(e.target.value)} placeholder="Designation" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <input value={hrPhone} onChange={(e) => setHrPhone(e.target.value)} placeholder="Phone" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold cursor-pointer ${wingMeta.button}`}>Add Staff</button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border divide-y">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
                 {hrStaff.filter((s) => s.wing === activeWing).map((s) => (
-                  <div key={s.id} className="p-4 text-xs flex justify-between">
-                    <div><strong>{s.name}</strong><p className="text-slate-500">{s.roleTitle} • {s.phone}</p></div>
-                    <span className="font-bold text-emerald-700">{s.status}</span>
+                  <div key={s.id} className="px-6 py-4 text-xs flex justify-between items-center">
+                    <div><strong className="text-sm text-slate-900">{s.name}</strong><p className="text-slate-500 mt-0.5">{s.roleTitle} • {s.phone}</p></div>
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">{s.status}</span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* NOTIFICATIONS DESK */}
+          {/* NOTIFICATIONS */}
           {session.dept === "notifications" && (
             <div className="grid lg:grid-cols-12 gap-6">
               <form
@@ -1314,21 +1445,24 @@ export default function JMCTCampusERP() {
                   ]);
                   setNotTitle(""); setNotMsg("");
                 }}
-                className="lg:col-span-4 bg-white p-5 rounded-2xl border space-y-3 text-xs"
+                className="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 space-y-3 text-xs"
               >
-                <h2 className="font-black text-sm">+ Publish Notice</h2>
-                <select value={notAud} onChange={(e) => setNotAud(e.target.value as CampusNotification["audience"])} className="w-full p-2 border rounded-xl">
+                <h2 className="font-bold text-sm">Publish Official Circular</h2>
+                <select value={notAud} onChange={(e) => setNotAud(e.target.value as CampusNotification["audience"])} className="w-full p-2.5 bg-slate-50 border rounded-lg">
                   <option>All</option><option>Students</option><option>Parents</option><option>Faculty & Staff</option>
                 </select>
-                <input required value={notTitle} onChange={(e) => setNotTitle(e.target.value)} placeholder="Title" className="w-full p-2 border rounded-xl" />
-                <textarea required value={notMsg} onChange={(e) => setNotMsg(e.target.value)} placeholder="Message" className="w-full p-2 border rounded-xl" />
-                <button type="submit" className={`w-full py-2 rounded-xl text-white font-black cursor-pointer ${WING_META[activeWing].buttonBg}`}>Publish</button>
+                <input required value={notTitle} onChange={(e) => setNotTitle(e.target.value)} placeholder="Notice Headline" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <textarea required value={notMsg} onChange={(e) => setNotMsg(e.target.value)} placeholder="Notice Message" className="w-full p-2.5 bg-slate-50 border rounded-lg" />
+                <button type="submit" className={`w-full py-2.5 rounded-lg text-white font-semibold cursor-pointer ${wingMeta.button}`}>Publish Notice</button>
               </form>
-              <div className="lg:col-span-8 bg-white rounded-2xl border divide-y">
+              <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
                 {notices.filter((n) => n.wing === "All" || n.wing === activeWing).map((n) => (
-                  <div key={n.id} className="p-4 text-xs">
-                    <strong>{n.title}</strong>
-                    <p className="text-slate-500">{n.message}</p>
+                  <div key={n.id} className="px-6 py-4 text-xs">
+                    <div className="flex justify-between">
+                      <strong className="text-sm text-slate-900">{n.title}</strong>
+                      <span className="text-[11px] text-slate-500">{n.dateLabel} • {n.audience}</span>
+                    </div>
+                    <p className="text-slate-600 mt-1">{n.message}</p>
                   </div>
                 ))}
               </div>
@@ -1340,12 +1474,12 @@ export default function JMCTCampusERP() {
       {/* PAYMENT MODAL */}
       {payingStudent && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <form onSubmit={handlePayFee} className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4">
-            <h3 className="font-black text-lg">Collect Fee • {payingStudent.name}</h3>
-            <input required type="number" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="w-full p-2.5 border rounded-xl font-bold" />
+          <form onSubmit={handlePayFee} className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <h3 className="font-bold text-lg">Collect Fee — {payingStudent.name}</h3>
+            <input required type="number" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} className="w-full p-2.5 border border-slate-300 rounded-lg font-bold" />
             <div className="flex gap-2">
-              <button type="button" onClick={() => setPayingStudent(null)} className="flex-1 py-2 bg-slate-100 rounded-xl font-bold cursor-pointer">Cancel</button>
-              <button type="submit" className="flex-1 py-2 bg-emerald-600 text-white rounded-xl font-black cursor-pointer">Confirm</button>
+              <button type="button" onClick={() => setPayingStudent(null)} className="flex-1 py-2.5 bg-slate-100 rounded-lg font-semibold cursor-pointer">Cancel</button>
+              <button type="submit" className="flex-1 py-2.5 bg-emerald-700 text-white rounded-lg font-semibold cursor-pointer">Confirm Payment</button>
             </div>
           </form>
         </div>
@@ -1354,17 +1488,20 @@ export default function JMCTCampusERP() {
       {/* RECEIPT MODAL */}
       {receiptStudent && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4">
-            <h3 className="font-black text-lg text-center">{WING_META[receiptStudent.wing].name}</h3>
-            <div className="text-xs space-y-1.5 border-y py-3">
-              <div className="flex justify-between"><span>Name:</span><strong>{receiptStudent.name}</strong></div>
-              <div className="flex justify-between"><span>Roll ID:</span><strong>{receiptStudent.id}</strong></div>
-              <div className="flex justify-between"><span>Paid:</span><strong className="text-emerald-600">₹{receiptStudent.paidFee.toLocaleString("en-IN")}</strong></div>
-              <div className="flex justify-between"><span>Due:</span><strong className="text-rose-600">₹{Math.max(0, receiptStudent.totalFee - receiptStudent.paidFee).toLocaleString("en-IN")}</strong></div>
+          <div className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+            <div className="text-center border-b border-dashed pb-3">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Official Fee Receipt</p>
+              <h3 className="font-bold text-lg">{WING_META[receiptStudent.wing].name}</h3>
+            </div>
+            <div className="text-xs space-y-2 py-2">
+              <div className="flex justify-between"><span>Student:</span><strong>{receiptStudent.name}</strong></div>
+              <div className="flex justify-between"><span>Roll ID:</span><strong className="font-mono">{receiptStudent.id}</strong></div>
+              <div className="flex justify-between"><span>Paid:</span><strong className="text-emerald-700">₹{receiptStudent.paidFee.toLocaleString("en-IN")}</strong></div>
+              <div className="flex justify-between border-t pt-2"><span>Balance Due:</span><strong className="text-rose-700">₹{Math.max(0, receiptStudent.totalFee - receiptStudent.paidFee).toLocaleString("en-IN")}</strong></div>
             </div>
             <div className="flex gap-2 print:hidden">
-              <button onClick={() => window.print()} className="flex-1 py-2 bg-slate-900 text-white rounded-xl font-bold cursor-pointer">Print</button>
-              <button onClick={() => setReceiptStudent(null)} className="flex-1 py-2 bg-slate-100 rounded-xl font-bold cursor-pointer">Close</button>
+              <button onClick={() => window.print()} className="flex-1 py-2 bg-slate-900 text-white rounded-lg font-semibold cursor-pointer">Print</button>
+              <button onClick={() => setReceiptStudent(null)} className="flex-1 py-2 bg-slate-100 rounded-lg font-semibold cursor-pointer">Close</button>
             </div>
           </div>
         </div>
