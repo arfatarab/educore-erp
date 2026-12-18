@@ -14,7 +14,8 @@ type DeptKey =
   | "guard"
   | "inventory"
   | "hr"
-  | "notifications";
+  | "notifications"
+  | "student";
 type PortalMode = "portal" | "login" | "desk";
 type FeeFilter = "All" | "Due" | "Paid";
 
@@ -71,18 +72,25 @@ const DEPT_CONFIG: Record<
   DeptKey,
   {
     title: string;
-    urduSub: string;
     subtitle: string;
     code: string;
     pass: string;
-    group: "Academic" | "Administration" | "Operations";
+    group: "Student" | "Academic" | "Administration" | "Operations";
     icon: string;
     officer: (w: Wing) => string;
   }
 > = {
+  student: {
+    title: "Student Portal Login",
+    subtitle: "Personal attendance, fee balance, timetable, homework & papers",
+    code: "STU",
+    pass: "Student@2026",
+    group: "Student",
+    icon: "ST",
+    officer: (w) => `${w} Student`,
+  },
   admission: {
     title: "Admission Desk",
-    urduSub: "شُعْبَۂ دَاخِلَہ",
     subtitle: "New student enrollment, roll ID generation & student records",
     code: "ADM",
     pass: "Adm@2026",
@@ -97,7 +105,6 @@ const DEPT_CONFIG: Record<
   },
   fees: {
     title: "Fee & Accounts",
-    urduSub: "شُعْبَۂ حِسَابَات",
     subtitle: "Fee ledger, pending dues, instant collection & official receipts",
     code: "FEE",
     pass: "Fee@2026",
@@ -112,7 +119,6 @@ const DEPT_CONFIG: Record<
   },
   attendance: {
     title: "Attendance Register",
-    urduSub: "رَجِسْٹَر حَاضِرِی",
     subtitle: "Daily roll call, Present/Absent marking & attendance tracking",
     code: "ATT",
     pass: "Att@2026",
@@ -127,7 +133,6 @@ const DEPT_CONFIG: Record<
   },
   qbank: {
     title: "Examination & Q-Bank",
-    urduSub: "شُعْبَۂ اِمْتِحَانَات",
     subtitle: "Upload and manage Word/PDF question papers",
     code: "QBK",
     pass: "COORD2026",
@@ -142,7 +147,6 @@ const DEPT_CONFIG: Record<
   },
   timetable: {
     title: "Timetable Desk",
-    urduSub: "نِظَامُ الاَوْقَات",
     subtitle: "Daily periods, lab schedules, faculty & room allocation",
     code: "TTB",
     pass: "Tim@2026",
@@ -157,7 +161,6 @@ const DEPT_CONFIG: Record<
   },
   homework: {
     title: "Homework & Tasks",
-    urduSub: "تَفْوِیْضِ کَام",
     subtitle: "Daily assignments, submission dates & status tracking",
     code: "HWK",
     pass: "Hwk@2026",
@@ -172,7 +175,6 @@ const DEPT_CONFIG: Record<
   },
   peon: {
     title: "Peon Duty Roster",
-    urduSub: "نِگْرَانِی و صَفَائِی",
     subtitle: "Block sanitization, lab setup, drinking water & bell sign-off",
     code: "PEO",
     pass: "Peo@2026",
@@ -187,7 +189,6 @@ const DEPT_CONFIG: Record<
   },
   guard: {
     title: "Security & Gate Pass",
-    urduSub: "دَاخِلَہ و خُرُوج",
     subtitle: "Parent, student & vendor campus entry/exit register",
     code: "GRD",
     pass: "Grd@2026",
@@ -202,12 +203,11 @@ const DEPT_CONFIG: Record<
   },
   inventory: {
     title: "Inventory & Stores",
-    urduSub: "مَخْزَن و سَامَان",
     subtitle: "Lab glassware, IT workstations & stationery stock control",
     code: "INV",
     pass: "Inv@2026",
     group: "Operations",
-    icon: "ST",
+    icon: "IV",
     officer: (w) =>
       w === "School"
         ? "Mr. Rakesh Shinde"
@@ -217,7 +217,6 @@ const DEPT_CONFIG: Record<
   },
   hr: {
     title: "HR & Staff Directory",
-    urduSub: "عَمْلَہ و اَسَاتِذَہ",
     subtitle: "Faculty, support staff shifts, contacts & duty status",
     code: "HRD",
     pass: "Hrd@2026",
@@ -232,7 +231,6 @@ const DEPT_CONFIG: Record<
   },
   notifications: {
     title: "Notices & Circulars",
-    urduSub: "اِعْلَانَات",
     subtitle: "Official circulars for students, parents & faculty",
     code: "NOT",
     pass: "Not@2026",
@@ -347,17 +345,18 @@ interface DeptSession {
   dept: DeptKey;
   loginId: string;
   officerName: string;
+  studentId?: string;
 }
 
 const STORAGE_KEYS = {
-  peon: "jmct_dept_peon_v3",
-  gate: "jmct_dept_gate_v3",
-  timetable: "jmct_dept_tt_v3",
-  homework: "jmct_dept_hw_v3",
-  inventory: "jmct_dept_inv_v3",
-  hr: "jmct_dept_hr_v3",
-  notifications: "jmct_dept_not_v3",
-  session: "jmct_dept_session_v3",
+  peon: "jmct_dept_peon_v4",
+  gate: "jmct_dept_gate_v4",
+  timetable: "jmct_dept_tt_v4",
+  homework: "jmct_dept_hw_v4",
+  inventory: "jmct_dept_inv_v4",
+  hr: "jmct_dept_hr_v4",
+  notifications: "jmct_dept_not_v4",
+  session: "jmct_dept_session_v4",
 };
 
 const WING_COURSES: Record<Wing, string[]> = {
@@ -456,9 +455,9 @@ export default function JMCTCampusERP() {
 
   const [view, setView] = useState<PortalMode>("portal");
   const [selectedWing, setSelectedWing] = useState<Wing>("School");
-  const [selectedDept, setSelectedDept] = useState<DeptKey>("admission");
+  const [selectedDept, setSelectedDept] = useState<DeptKey>("student");
   const [session, setSession] = useState<DeptSession | null>(null);
-  const [deptFilter, setDeptFilter] = useState<"All" | "Academic" | "Administration" | "Operations">("All");
+  const [deptFilter, setDeptFilter] = useState<"All" | "Student" | "Academic" | "Administration" | "Operations">("All");
 
   const [loginId, setLoginId] = useState("");
   const [loginPass, setLoginPass] = useState("");
@@ -542,20 +541,53 @@ export default function JMCTCampusERP() {
   const openDeptLogin = (wing: Wing, dept: DeptKey) => {
     setSelectedWing(wing);
     setSelectedDept(dept);
-    setLoginId(`${DEPT_CONFIG[dept].code}-${WING_META[wing].prefix}-01`);
-    setLoginPass(DEPT_CONFIG[dept].pass);
+    if (dept === "student") {
+      const sample = students.find((s) => s.wing === wing);
+      setLoginId(sample ? sample.id : `JMCT-${WING_META[wing].prefix}-101`);
+      setLoginPass("Student@2026");
+    } else {
+      setLoginId(`${DEPT_CONFIG[dept].code}-${WING_META[wing].prefix}-01`);
+      setLoginPass(DEPT_CONFIG[dept].pass);
+    }
     setLoginError("");
     setView("login");
   };
 
   const handleDeptLogin = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanId = loginId.trim().toUpperCase();
+    const cleanPass = loginPass.trim();
+
+    if (selectedDept === "student") {
+      const matched = students.find(
+        (s) => s.id.toUpperCase() === cleanId && s.wing === selectedWing
+      );
+      if (!matched || cleanPass !== "Student@2026") {
+        setLoginError(
+          `Student Roll ID ya password galat hai. Example: ${
+            students.find((s) => s.wing === selectedWing)?.id || "JMCT-SC-101"
+          } / Student@2026`
+        );
+        return;
+      }
+      const newSession: DeptSession = {
+        wing: selectedWing,
+        dept: "student",
+        loginId: matched.id,
+        officerName: matched.name,
+        studentId: matched.id,
+      };
+      setSession(newSession);
+      try {
+        window.localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(newSession));
+      } catch {}
+      setView("desk");
+      return;
+    }
+
     const expectedId = `${DEPT_CONFIG[selectedDept].code}-${WING_META[selectedWing].prefix}-01`;
     const expectedPass = DEPT_CONFIG[selectedDept].pass;
-    if (
-      loginId.trim().toUpperCase() !== expectedId ||
-      loginPass.trim() !== expectedPass
-    ) {
+    if (cleanId !== expectedId || cleanPass !== expectedPass) {
       setLoginError(`Invalid credentials. Expected: ${expectedId} / ${expectedPass}`);
       return;
     }
@@ -584,6 +616,9 @@ export default function JMCTCampusERP() {
   const activeWing: Wing = session ? session.wing : selectedWing;
   const wingStudents = students.filter((s) => s.wing === activeWing);
   const wingMeta = WING_META[activeWing];
+  const loggedInStudent = session?.studentId
+    ? students.find((s) => s.id === session.studentId)
+    : undefined;
 
   const handleAddAdmission = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -720,7 +755,7 @@ export default function JMCTCampusERP() {
               </p>
               <p className="text-[11px] text-slate-500">
                 {session
-                  ? `${session.loginId} • Officer: ${session.officerName}`
+                  ? `${session.loginId} • ${session.dept === "student" ? "Student" : "Officer"}: ${session.officerName}`
                   : "Role-Isolated Institutional ERP • CBSE • PCI • MSBTE"}
               </p>
             </div>
@@ -745,17 +780,16 @@ export default function JMCTCampusERP() {
       {/* ================= 1. PORTAL ================= */}
       {view === "portal" && (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-          {/* Hero Banner */}
           <div className={`rounded-2xl bg-gradient-to-r ${wingMeta.heroGradient} text-white p-7 sm:p-10 shadow-lg flex flex-col lg:flex-row lg:items-end justify-between gap-6`}>
             <div className="space-y-3 max-w-2xl">
               <span className="inline-block px-3 py-1 rounded-md bg-white/10 border border-white/20 text-[11px] font-semibold tracking-wider uppercase text-amber-300">
-                {wingMeta.board} Wing • Isolated Department Access
+                {wingMeta.board} Wing • Isolated Department & Student Access
               </span>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
                 {wingMeta.name}
               </h1>
               <p className="text-sm text-slate-200 leading-relaxed">
-                Select your department below to sign in to a dedicated, single-purpose workspace. Data and operations stay strictly isolated per wing and department.
+                Select your department or Student Portal below to sign in to a dedicated, single-purpose workspace.
               </p>
             </div>
 
@@ -765,8 +799,8 @@ export default function JMCTCampusERP() {
                 <p className="text-[10px] uppercase tracking-wider text-slate-300">Students</p>
               </div>
               <div className="bg-white/10 border border-white/15 rounded-xl px-4 py-3">
-                <p className="text-2xl font-bold">11</p>
-                <p className="text-[10px] uppercase tracking-wider text-slate-300">Desks</p>
+                <p className="text-2xl font-bold">12</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-300">Logins</p>
               </div>
               <div className="bg-white/10 border border-white/15 rounded-xl px-4 py-3">
                 <p className="text-2xl font-bold">{wingMeta.board}</p>
@@ -775,7 +809,6 @@ export default function JMCTCampusERP() {
             </div>
           </div>
 
-          {/* Wing Switcher + Category Filter */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
             <div className="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
               {(["School", "Pharmacy", "Polytechnic"] as Wing[]).map((w) => (
@@ -794,7 +827,7 @@ export default function JMCTCampusERP() {
             </div>
 
             <div className="flex flex-wrap gap-1.5">
-              {(["All", "Academic", "Administration", "Operations"] as const).map((cat) => (
+              {(["All", "Student", "Academic", "Administration", "Operations"] as const).map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setDeptFilter(cat)}
@@ -810,22 +843,26 @@ export default function JMCTCampusERP() {
             </div>
           </div>
 
-          {/* Department Cards */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleDepts.map((deptKey) => {
               const d = DEPT_CONFIG[deptKey];
-              const demoId = `${d.code}-${wingMeta.prefix}-01`;
+              const demoId =
+                deptKey === "student"
+                  ? students.find((s) => s.wing === selectedWing)?.id || `JMCT-${wingMeta.prefix}-101`
+                  : `${d.code}-${wingMeta.prefix}-01`;
               return (
                 <div
                   key={deptKey}
-                  className="bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-xs hover:shadow-md hover:border-slate-300 transition"
+                  className={`bg-white rounded-2xl border p-5 flex flex-col justify-between shadow-xs hover:shadow-md transition ${
+                    deptKey === "student" ? "border-amber-300 ring-1 ring-amber-200" : "border-slate-200/90 hover:border-slate-300"
+                  }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between">
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-xs text-slate-800">
+                      <div className={`w-10 h-10 rounded-xl border flex items-center justify-center font-bold text-xs ${deptKey === "student" ? "bg-amber-50 border-amber-200 text-amber-800" : "bg-slate-100 border-slate-200 text-slate-800"}`}>
                         {d.icon}
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                      <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${deptKey === "student" ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-600"}`}>
                         {d.group}
                       </span>
                     </div>
@@ -843,7 +880,7 @@ export default function JMCTCampusERP() {
 
                   <button
                     onClick={() => openDeptLogin(selectedWing, deptKey)}
-                    className={`w-full mt-4 py-2.5 rounded-xl text-white font-semibold text-xs transition cursor-pointer ${wingMeta.button}`}
+                    className={`w-full mt-4 py-2.5 rounded-xl text-white font-semibold text-xs transition cursor-pointer ${deptKey === "student" ? "bg-amber-600 hover:bg-amber-700" : wingMeta.button}`}
                   >
                     Sign in to {d.title} →
                   </button>
@@ -858,9 +895,9 @@ export default function JMCTCampusERP() {
       {view === "login" && (
         <main className="max-w-md mx-auto px-4 py-14">
           <div className="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-            <div className={`${wingMeta.headerBg} text-white px-7 py-6 space-y-1`}>
+            <div className={`${selectedDept === "student" ? "bg-amber-700" : wingMeta.headerBg} text-white px-7 py-6 space-y-1`}>
               <div className="flex justify-between items-start">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-200">
                   {selectedWing} Wing • {DEPT_CONFIG[selectedDept].code}
                 </span>
                 <button
@@ -871,7 +908,7 @@ export default function JMCTCampusERP() {
                 </button>
               </div>
               <h1 className="text-xl font-bold">{DEPT_CONFIG[selectedDept].title}</h1>
-              <p className="text-xs text-slate-300">{DEPT_CONFIG[selectedDept].subtitle}</p>
+              <p className="text-xs text-slate-200">{DEPT_CONFIG[selectedDept].subtitle}</p>
             </div>
 
             <div className="p-7 space-y-4">
@@ -883,12 +920,15 @@ export default function JMCTCampusERP() {
 
               <form onSubmit={handleDeptLogin} className="space-y-4">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700">Department Login ID</label>
+                  <label className="text-xs font-semibold text-slate-700">
+                    {selectedDept === "student" ? "Student Roll ID" : "Department Login ID"}
+                  </label>
                   <input
                     required
                     type="text"
                     value={loginId}
                     onChange={(e) => setLoginId(e.target.value)}
+                    placeholder={selectedDept === "student" ? "e.g. JMCT-SC-101" : ""}
                     className="w-full mt-1.5 px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-300 font-mono text-sm font-semibold focus:bg-white focus:border-slate-900 outline-none"
                   />
                 </div>
@@ -904,11 +944,33 @@ export default function JMCTCampusERP() {
                 </div>
                 <button
                   type="submit"
-                  className={`w-full py-3 rounded-lg text-white font-semibold text-sm transition cursor-pointer ${wingMeta.button}`}
+                  className={`w-full py-3 rounded-lg text-white font-semibold text-sm transition cursor-pointer ${selectedDept === "student" ? "bg-amber-600 hover:bg-amber-700" : wingMeta.button}`}
                 >
                   Enter {DEPT_CONFIG[selectedDept].title}
                 </button>
               </form>
+
+              {selectedDept === "student" && (
+                <div className="pt-3 border-t border-slate-100">
+                  <p className="text-[11px] text-slate-500 font-semibold mb-2">
+                    Demo Student IDs ({selectedWing}):
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {students
+                      .filter((s) => s.wing === selectedWing)
+                      .map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => setLoginId(s.id)}
+                          className="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 font-mono text-[11px] font-bold text-slate-700 cursor-pointer"
+                        >
+                          {s.id} ({s.name.split(" ")[0]})
+                        </button>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </main>
@@ -917,6 +979,153 @@ export default function JMCTCampusERP() {
       {/* ================= 3. DEDICATED WORKSPACE ================= */}
       {view === "desk" && session && (
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-7 space-y-6">
+          {/* STUDENT PERSONAL DASHBOARD */}
+          {session.dept === "student" && loggedInStudent && (
+            <div className="space-y-6">
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold uppercase tracking-wider">
+                    Student Dashboard • {loggedInStudent.wing} Wing
+                  </span>
+                  <h1 className="text-2xl font-bold text-slate-900 mt-1">
+                    Welcome, {loggedInStudent.name}
+                  </h1>
+                  <p className="text-xs text-slate-500">
+                    Roll ID: <strong className="font-mono text-slate-800">{loggedInStudent.id}</strong> • {loggedInStudent.course} • Ph: {loggedInStudent.phone}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setReceiptStudent(loggedInStudent)}
+                  className="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold cursor-pointer"
+                >
+                  View Fee Receipt
+                </button>
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                  <p className="text-[11px] font-semibold uppercase text-slate-500">My Attendance</p>
+                  <p className="text-2xl font-bold text-emerald-700 mt-1">
+                    {Math.round((loggedInStudent.presentDays / loggedInStudent.totalDays) * 100)}%
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {loggedInStudent.presentDays}/{loggedInStudent.totalDays} days • Today: {loggedInStudent.todayStatus}
+                  </p>
+                </div>
+                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                  <p className="text-[11px] font-semibold uppercase text-slate-500">Fee Paid</p>
+                  <p className="text-2xl font-bold text-indigo-700 mt-1">
+                    ₹{loggedInStudent.paidFee.toLocaleString("en-IN")}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Out of ₹{loggedInStudent.totalFee.toLocaleString("en-IN")}
+                  </p>
+                </div>
+                <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                  <p className="text-[11px] font-semibold uppercase text-slate-500">Pending Due</p>
+                  <p className="text-2xl font-bold text-rose-700 mt-1">
+                    ₹{Math.max(0, loggedInStudent.totalFee - loggedInStudent.paidFee).toLocaleString("en-IN")}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    {loggedInStudent.totalFee - loggedInStudent.paidFee === 0 ? "All dues cleared" : "Pay at Accounts Desk"}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid lg:grid-cols-2 gap-6">
+                {/* Timetable */}
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                  <div className="px-6 py-4 border-b border-slate-100 font-bold text-sm text-slate-900">
+                    My Class Timetable ({loggedInStudent.wing})
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {timetables
+                      .filter((t) => t.wing === loggedInStudent.wing)
+                      .map((t) => (
+                        <div key={t.id} className="px-6 py-3.5 text-xs flex justify-between items-center">
+                          <div>
+                            <strong className="text-slate-900 text-sm">{t.subject}</strong>
+                            <p className="text-slate-500">{t.day} • {t.timing} • {t.roomOrLab}</p>
+                          </div>
+                          <span className="text-slate-600 font-semibold">{t.faculty}</span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Homework */}
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                  <div className="px-6 py-4 border-b border-slate-100 font-bold text-sm text-slate-900">
+                    Homework & Assignments
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {homeworks
+                      .filter((h) => h.wing === loggedInStudent.wing)
+                      .map((h) => (
+                        <div key={h.id} className="px-6 py-3.5 text-xs flex justify-between items-center">
+                          <div>
+                            <strong className="text-slate-900 text-sm">{h.title}</strong>
+                            <p className="text-slate-500">{h.subject} • Due: {h.dueDate}</p>
+                          </div>
+                          <span className={`px-2.5 py-1 rounded-full font-semibold ${h.completed ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                            {h.completed ? "Done" : "Pending"}
+                          </span>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Notices */}
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                  <div className="px-6 py-4 border-b border-slate-100 font-bold text-sm text-slate-900">
+                    School / College Notices
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {notices
+                      .filter((n) => n.wing === "All" || n.wing === loggedInStudent.wing)
+                      .map((n) => (
+                        <div key={n.id} className="px-6 py-3.5 text-xs">
+                          <div className="flex justify-between">
+                            <strong className="text-slate-900 text-sm">{n.title}</strong>
+                            <span className="text-slate-400">{n.dateLabel}</span>
+                          </div>
+                          <p className="text-slate-600 mt-0.5">{n.message}</p>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Uploaded Question Papers */}
+                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+                  <div className="px-6 py-4 border-b border-slate-100 font-bold text-sm text-slate-900">
+                    Question Papers & Notes
+                  </div>
+                  <div className="divide-y divide-slate-100">
+                    {uploadedPapers.filter((p) => p.wing === loggedInStudent.wing).length === 0 ? (
+                      <div className="p-6 text-xs text-slate-500 text-center">
+                        Abhi koi paper upload nahi hua hai.
+                      </div>
+                    ) : (
+                      uploadedPapers
+                        .filter((p) => p.wing === loggedInStudent.wing)
+                        .map((p) => (
+                          <div key={p.id} className="px-6 py-3.5 text-xs flex justify-between items-center">
+                            <div>
+                              <strong className="text-slate-900">{p.examTitle} — {p.subject}</strong>
+                              <p className="text-slate-500">{p.fileName} ({p.fileType})</p>
+                            </div>
+                            <a href={p.fileUrl} download={p.fileName} className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">
+                              Download
+                            </a>
+                          </div>
+                        ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* ADMISSION */}
           {session.dept === "admission" && (
             <div className="grid lg:grid-cols-12 gap-6">
@@ -1055,10 +1264,9 @@ export default function JMCTCampusERP() {
             </div>
           )}
 
-          {/* QUESTION PAPER UPLOAD DESK (Word / PDF Only) */}
+          {/* QUESTION PAPER UPLOAD DESK */}
           {session.dept === "qbank" && (
             <div className="grid lg:grid-cols-12 gap-6 items-start">
-              {/* Upload Form */}
               <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">Upload Question Paper</h2>
@@ -1108,7 +1316,6 @@ export default function JMCTCampusERP() {
                 )}
               </div>
 
-              {/* Uploaded Papers List */}
               <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
                   <h2 className="font-bold text-sm text-slate-900">
